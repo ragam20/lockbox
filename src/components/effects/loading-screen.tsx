@@ -19,13 +19,12 @@ export const LoadingScreen = ({
       aria-live="polite"
       aria-busy="true"
       className={cn(
-        "h-screen flex min-h-56 w-full flex-col items-center justify-center gap-3 rounded-md border border-forest/60 bg-forest/10 px-6 py-10",
+        "h-screen flex min-h-56 w-full flex-col items-center justify-center gap-3 rounded-md border border-border/60 bg-background px-6 py-10",
         className,
       )}
     >
       <ShieldIC
-        animated
-        className="size-24 drop-shadow-[0_0_10px_rgba(54,244,164,0.35)] motion-reduce:drop-shadow-none"
+        className="size-12"
       />
       {children ? (
         children

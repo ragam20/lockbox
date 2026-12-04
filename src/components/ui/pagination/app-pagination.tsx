@@ -60,13 +60,13 @@ export const AppPagination = ({
         </PaginationItem>
 
         {/* page numbers */}
-        {getPageNumbers().map((p) =>
+        {getPageNumbers().map((p, index) =>
           p === "ellipsis" ? (
-            <PaginationItem>
+            <PaginationItem key={"ellipsis-" + index}>
               <PaginationEllipsis />
             </PaginationItem>
           ) : (
-            <PaginationItem>
+            <PaginationItem key={p}>
               <PaginationLink
                 href="#"
                 isActive={page === p}
@@ -86,7 +86,7 @@ export const AppPagination = ({
           <PaginationNext
             href="#"
             aria-disabled={page === totalPages}
-            className={page === 1 ? "pointer-events-none opacity-50" : ""}
+            className={page === totalPages ? "pointer-events-none opacity-50" : ""}
             onClick={(e) => {
               e.preventDefault();
               if (page < totalPages) onPageChange(page + 1);

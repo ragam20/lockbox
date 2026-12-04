@@ -113,7 +113,7 @@ export const AppRouter = () => {
   return (
     <>
       <RouterProvider router={createAppRouter} />
-      <Toaster position="top-right" richColors closeButton />
+      <Toaster position="bottom-right" closeButton />
     </>
   );
 };

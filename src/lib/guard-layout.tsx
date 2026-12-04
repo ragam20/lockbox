@@ -5,6 +5,7 @@ import { paths } from "@/config/paths";
 import { useGetUserQuery } from "./auth";
 import { useEffect } from "react";
 import { LoadingScreen } from "@/components/effects/loading-screen";
+import { AuthPage } from "@/components/layouts/auth-layout";
 import { Head } from "@/components/seo/head";
 
 export const AuthLayout = ({ children }: { children: React.ReactNode }) => {
@@ -21,7 +22,11 @@ export const AuthLayout = ({ children }: { children: React.ReactNode }) => {
   }, [appStore.auth, userQuery.data, userQuery.isSuccess]);
 
   if (userQuery.isPending) {
-    return <LoadingScreen />;
+    return (
+      <AuthPage>
+        <LoadingScreen className="h-auto border-0 bg-transparent" />
+      </AuthPage>
+    );
   }
 
   if (userQuery.isSuccess) {

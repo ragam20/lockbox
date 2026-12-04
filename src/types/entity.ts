@@ -35,38 +35,12 @@ export type ArgonConfig = Entity<{
   updatedAt?: ISOStringFormat | string;
 }>;
 
-export type VaultItemPassword = Entity<{
-  iconURL?: string;
-  title: string;
-  url?: string;
-  password?: string;
-  description: string;
-  createdAt?: ISOStringFormat | string;
-  updatedAt?: ISOStringFormat | string;
-}>;
-
-export type VaultItemNote = Entity<{
-  iconURL?: string;
-  title: string;
-  description: string;
-  createdAt?: ISOStringFormat | string;
-  updatedAt?: ISOStringFormat | string;
-}>;
-
-export type VaultItemApiKey = Entity<{
-  iconURL?: string;
-  title: string;
-  key: string;
-  description: string;
-  createdAt?: ISOStringFormat | string;
-  updatedAt?: ISOStringFormat | string;
-}>;
-
 export type VaultItem = {
   id: string;
   iconURL?: string;
   title: string;
-  itemType: string;
+  itemType: "password" | "note" | "apiKey";
+  favoriteAt?: string | null;
   ivCiphertext: string;
   ciphertext: string;
   ivProtectionKey: string;

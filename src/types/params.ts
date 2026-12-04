@@ -13,8 +13,8 @@ export type VaultApiParams = {
 export const sortMap = {
   newest: { field: "created_at", order: "desc" },
   oldest: { field: "created_at", order: "asc" },
-  "a-z": { field: "title", order: "desc" },
-  "z-a": { field: "title", order: "asc" },
+  "a-z": { field: "title", order: "asc" },
+  "z-a": { field: "title", order: "desc" },
 } as const;
 
 export type SortValue = keyof typeof sortMap;

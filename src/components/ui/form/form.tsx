@@ -14,11 +14,11 @@ import {
 } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import type React from "react";
-import { cloneElement, isValidElement, type ReactElement } from "react";
+import { cloneElement, isValidElement, useId, type ReactElement } from "react";
 import { cn } from "@/lib/utils";
 import { Label } from "../label";
 import { BodyText } from "@/components/typography";
-import { EyeIcon, EyeSlashIcon } from "@phosphor-icons/react";
+import { EyeIcon, EyeOffIcon } from "lucide-react";
 
 type FormProps<Schema extends ZodType<FieldValues, FieldValues>> = {
   schema: Schema;
@@ -69,36 +69,51 @@ export const Form = <Schema extends ZodType<FieldValues, FieldValues>>({
   );
 };
 
-type FormFieldChild = ReactElement<{
+type FieldControl = ReactElement<{
+  id?: string;
   className?: string;
-  "aria-invalid"?: "true" | "false";
+  "aria-invalid"?: boolean;
+  "aria-describedby"?: string;
 }>;
 
 type FormFieldProps = {
   label: string;
   error?: FieldError;
-  children: FormFieldChild | React.ReactNode;
+  children: React.ReactNode;
+  action?: React.ReactNode;
 };
 
-export function FormField({ label, error, children }: FormFieldProps) {
-  const child = isValidElement<{ className?: string; "aria-invalid"?: string }>(
-    children,
-  )
-    ? cloneElement(children as FormFieldChild, {
-        "aria-invalid": error ? "true" : "false",
-        className: cn(
-          (children as FormFieldChild).props.className,
-          error && "border-red-500 focus-visible:ring-red-200",
-        ),
-      })
-    : children;
-
+export function FormField({ label, error, children, action }: FormFieldProps) {
+  const generatedId = useId();
+  const control = isValidElement(children) ? (children as FieldControl) : null;
+  const id = control?.props.id ?? generatedId;
   return (
     <div className="my-4">
-      <Label className="block text-md font-medium my-2">{label}</Label>
-      {child}
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <Label htmlFor={id} className="text-[13px] font-medium">
+          {label}
+        </Label>
+        {action}
+      </div>
+      {control
+        ? cloneElement(control, {
+            id,
+            "aria-invalid": Boolean(error),
+            "aria-describedby": error
+              ? id + "-error"
+              : control.props["aria-describedby"],
+            className: cn(
+              control.props.className,
+              error && "border-destructive",
+            ),
+          })
+        : children}
       {error?.message && (
-        <BodyText className="text-red-600 mt-1 text-xs">
+        <BodyText
+          id={id + "-error"}
+          role="alert"
+          className="mt-1 text-xs text-destructive"
+        >
           {error.message}
         </BodyText>
       )}
@@ -106,58 +121,35 @@ export function FormField({ label, error, children }: FormFieldProps) {
   );
 }
 
-type PasswordFormFieldProps = {
-  label: string;
-  error?: FieldError;
-  children: FormFieldChild | React.ReactNode;
+type PasswordFormFieldProps = FormFieldProps & {
   showPassword: boolean;
   setShowPassword: (state: boolean) => void;
 };
 
 export function PasswordFormField({
-  label,
-  error,
-  children,
   showPassword,
   setShowPassword,
+  ...props
 }: PasswordFormFieldProps) {
-  const child = isValidElement<{ className?: string; "aria-invalid"?: string }>(
-    children,
-  )
-    ? cloneElement(children as FormFieldChild, {
-        "aria-invalid": error ? "true" : "false",
-        className: cn(
-          (children as FormFieldChild).props.className,
-          error && "border-red-500 focus-visible:ring-red-200",
-        ),
-      })
-    : children;
-
+  const action = (
+    <button
+      type="button"
+      aria-pressed={showPassword}
+      aria-label={`${showPassword ? "Sembunyikan" : "Tampilkan"} ${props.label}`}
+      onClick={() => setShowPassword(!showPassword)}
+      className="inline-flex min-h-11 items-center gap-2 rounded-sm text-xs text-highlight md:min-h-10"
+    >
+      {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
+      {showPassword ? "Sembunyikan" : "Tampilkan"}
+    </button>
+  );
   return (
-    <div className="my-4">
-      <div className="flex w-full items-center justify-between">
-        <Label className="block text-md font-medium my-2">{label}</Label>
-        <div
-          onClick={() => {
-            setShowPassword(!showPassword);
-          }}
-          className="flex gap-1 cursor-pointer"
-        >
-          {!showPassword ? (
-            <EyeIcon className="size-5" />
-          ) : (
-            <EyeSlashIcon className="size-5" />
-          )}
-
-          <p>show</p>
-        </div>
-      </div>
-      {child}
-      {error?.message && (
-        <BodyText className="text-red-600 mt-1 text-xs">
-          {error.message}
-        </BodyText>
-      )}
-    </div>
+    <FormField {...props} action={action}>
+      {isValidElement<FieldControl["props"]>(props.children)
+        ? cloneElement(props.children, {
+            className: cn(props.children.props.className, "font-mono"),
+          })
+        : props.children}
+    </FormField>
   );
 }

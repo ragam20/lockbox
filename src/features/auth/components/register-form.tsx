@@ -90,7 +90,7 @@ type EmailCardProps = {
 
 export const EmailCard = ({ onSubmit, loading }: EmailCardProps) => {
   return (
-    <Card className="w-90 border border-forest  rounded-md h-70">
+    <Card className="w-full border border-border  rounded-md">
       <CardHeader>
         <CardTitle className="text-center">
           <Heading3 className="font-bold">Daftar</Heading3>
@@ -172,14 +172,14 @@ export const VerifCard = ({ email, loading, onResend }: VerifCardProps) => {
   };
 
   return (
-    <Card className="w-90 border border-forest rounded-md h-60">
+    <Card className="w-full border border-border rounded-md">
       <CardHeader>
         <CardTitle className="text-center">
           <BodyMedium className="font-medium">Menunggu Verifikasi</BodyMedium>
         </CardTitle>
         <CardDescription className="text-center">
           Silahkan cek email{" "}
-          <span className="font-bold text-neon-green">{email}</span>
+          <span className="font-bold text-highlight">{email}</span>
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -192,7 +192,7 @@ export const VerifCard = ({ email, loading, onResend }: VerifCardProps) => {
           <button
             type="button"
             disabled={isResendDisabled}
-            className="bg-transparent border-0 p-0 text-aloe cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
+            className="bg-transparent border-0 p-0 text-highlight cursor-pointer disabled:cursor-not-allowed disabled:opacity-50"
             onClick={handleResendClick}
           >
             Kirim ulang

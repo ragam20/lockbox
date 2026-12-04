@@ -41,6 +41,10 @@ This directory contains configuration for environment and route paths.
 
 This important directory contains our feature applications.
 
+# Design
+
+Read ![DESIGN.md](./DESIGN.md)
+
 # Important Constraints
 
 - Do not install unnecessary dependencies

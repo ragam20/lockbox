@@ -31,7 +31,7 @@ function Button({
       aria-busy={loading || undefined}
       className={cn(
         buttonVariants({ variant, size, className }),
-        loading && "cursor-wait",
+        loading && "relative cursor-wait",
       )}
       disabled={isDisabled}
       {...props}
@@ -58,10 +58,6 @@ function SubmitButton({
   const Comp = asChild ? Slot.Root : "button";
   const isDisabled = disabled || loading;
 
-  if (asChild) {
-    console.log("count:", React.Children.count(children));
-  }
-
   return (
     <Comp
       data-slot="button"
@@ -71,16 +67,16 @@ function SubmitButton({
       aria-busy={loading || undefined}
       className={cn(
         buttonVariants({ variant, size, className }),
-        loading && "cursor-wait",
+        loading && "relative cursor-wait",
       )}
       disabled={isDisabled}
       {...props}
     >
       {!asChild && loading ? (
-        <Loader2 className="animate-spin" aria-hidden="true" />
+        <Loader2 className="absolute animate-spin" aria-hidden="true" />
       ) : null}
 
-      {children}
+      {!asChild && loading ? <span className="opacity-0">{children}</span> : children}
     </Comp>
   );
 }

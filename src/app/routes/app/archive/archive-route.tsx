@@ -1,12 +1,12 @@
 import { ContentLayout } from "@/components/layouts/content-layout";
 import { Head } from "@/components/seo/head";
-import { ArchiveList } from "@/features/vault/components/archive-list";
+import { VaultWorkspace } from "@/features/vault/components/vault-workspace";
 
-export const ArchiveRoute = () => {
+export function ArchiveRoute() {
   return (
     <ContentLayout>
-      <Head title="Arsip" description="Archive" />
-      <ArchiveList />
+      <Head title="Arsip" description="Arsip" />
+      <VaultWorkspace archived />
     </ContentLayout>
   );
-};
+}

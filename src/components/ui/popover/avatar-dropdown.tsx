@@ -7,7 +7,7 @@ import {
 } from "../dropdown-menu";
 
 const menuItemClassName =
-  "cursor-pointer px-4 py-2 text-sm hover:bg-forest hover:text-white focus:bg-forest focus:text-white";
+  "cursor-pointer px-4 py-2 text-sm hover:bg-secondary hover:text-white focus:bg-secondary focus:text-white";
 
 type AvatarDropdownProps = {
   accountSetting?: () => void;

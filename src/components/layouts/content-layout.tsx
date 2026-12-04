@@ -1,26 +1,25 @@
-import type React from "react";
-import { Button } from "../ui/button";
-import { useNavigate } from "react-router";
+import type { ReactNode } from "react";
+import { LockKeyhole } from "lucide-react";
+import { Link } from "react-router";
 import { paths } from "@/config/paths";
+import { useAppStore } from "@/lib/store";
+import { Button } from "../ui/button";
+import { SidebarTrigger } from "../ui/sidebar";
 
-export const ContentLayout = ({ children }: { children: React.ReactNode }) => {
-  const navigate = useNavigate();
-
+export function ContentLayout({ children }: { children: ReactNode }) {
+  const lock = useAppStore((state) => state.appCrypto.clear);
   return (
-    <div className="flex min-h-svh w-full min-w-0 max-w-full flex-col overflow-x-clip">
-      <header className="flex h-16 w-full min-w-0 justify-end gap-4 border-b p-4">
-        <Button
-          onClick={() => {
-            navigate(paths.pricing.path);
-          }}
-          className="rounded-xs cursor-pointer"
-        >
-          Upgrade
+    <div className="min-h-svh min-w-0">
+      <header className="flex h-16 items-center gap-2 border-b px-4 md:px-6">
+        <SidebarTrigger aria-label="Buka atau tutup navigasi" />
+        <Button asChild variant="ghost" className="ml-auto">
+          <Link to={paths.pricing.path}>Upgrade</Link>
+        </Button>
+        <Button variant="outline" onClick={lock}>
+          <LockKeyhole /> Kunci
         </Button>
       </header>
-      <main className="w-full min-w-0 flex-1 overflow-x-clip bg-deep-teal">
-        {children}
-      </main>
+      {children}
     </div>
   );
-};
+}

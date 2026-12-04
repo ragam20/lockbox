@@ -240,17 +240,18 @@ export const PasswordTuning = () => {
 
   return (
     <>
-      <Dialog open={openConfirmDialog} onOpenChange={setOpenConfirmDialog}>
+      <Dialog open={openConfirmDialog} onOpenChange={next => { if (!next) setPassword(""); setOpenConfirmDialog(next); }}>
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Konfirmasi</DialogTitle>
           </DialogHeader>
           <div className="flex flex-col gap-4">
-            <p className="text-red-700">
+            <p className="text-warning">
               Mengubah konfigurasi membutuhkan waktu lama
             </p>
 
-            <Input
+            <label htmlFor="confirm-master-password">Password utama</label>
+            <Input id="confirm-master-password"
               type="password"
               placeholder="Masukan password"
               value={password ?? ""}
@@ -262,7 +263,7 @@ export const PasswordTuning = () => {
             <Button
               variant={"outline"}
               className="cursor-pointer py-4 px-8"
-              onClick={() => setOpenConfirmDialog(false)}
+              onClick={() => { setPassword(""); setOpenConfirmDialog(false); }}
             >
               Tidak
             </Button>

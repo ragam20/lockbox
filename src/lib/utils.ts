@@ -21,23 +21,23 @@ export const getPasswordStrength = (password: string): PasswordStrength => {
 
     const labels = [
       {
-        color: "#f05454",
+        color: "var(--destructive)",
         label: "sangat lemah",
       },
       {
-        color: "#f2691f",
+        color: "var(--warning)",
         label: "lemah",
       },
       {
-        color: "#f2cc24",
+        color: "var(--warning)",
         label: "cukup",
       },
       {
-        color: "#82ed58",
+        color: "var(--success)",
         label: "kuat",
       },
       {
-        color: "#389c11",
+        color: "var(--success)",
         label: "sangat kuat",
       },
     ];
