@@ -9,7 +9,7 @@ export const ToolRoute = () => {
   return (
     <ContentLayout>
       <Head title="Peralatan" description="tools" />
-      <ToolTab />
+      <div className="p-4 md:p-6"><h1 className="type-heading-1">Alat</h1><ToolTab /></div>
     </ContentLayout>
   );
 };
@@ -37,7 +37,7 @@ const ToolTab = () => {
   return (
     <Tabs
       defaultValue={toolsSections[0].value}
-      className="w-full mt-4 mx-2"
+      className="w-full mt-4"
       orientation="horizontal"
     >
       <TabsList className="h-auto w-fit items-stretch justify-start gap-2">
@@ -46,7 +46,7 @@ const ToolTab = () => {
             <TabsTrigger
               key={section.value}
               value={section.value}
-              className="h-10 flex-1 cursor-pointer px-3 py-2 data-[state=active]:bg-forest data-[state=active]:text-foreground rounded-md"
+              className="h-10 flex-1 cursor-pointer px-3 py-2 data-[state=active]:bg-secondary data-[state=active]:text-foreground rounded-md"
             >
               <BodyText className="text-sm">{section.title}</BodyText>
             </TabsTrigger>

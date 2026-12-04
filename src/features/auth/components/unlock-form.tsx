@@ -96,18 +96,14 @@ export const UnlockForm = () => {
     );
     const authVerifier = await generateAuthVerifier(authKey);
 
-    appStore.appCrypto.setCrypto({
-      masterKey: masterKey.hash,
-      authVerifier: authVerifier,
-    });
-
-    loginMutation.mutateAsync(
+    loginMutation.mutate(
       {
         email: userQuery.data.email,
         verifier: authVerifier,
       },
       {
         onSuccess: () => {
+          appStore.appCrypto.setCrypto({ masterKey: masterKey.hash, authVerifier });
           navigate(paths.app.root.path, { replace: true });
         },
       },
@@ -118,7 +114,7 @@ export const UnlockForm = () => {
     argonConfigQuery.isPending || userQuery.isPending || vaultQuery.isPending;
 
   if (isLoading) {
-    return <LoadingScreen />;
+    return <LoadingScreen className="h-auto border-0 bg-transparent" />;
   }
 
   if (userQuery.isError) {
@@ -127,13 +123,13 @@ export const UnlockForm = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      <Card className="w-90 border border-forest rounded-md ">
+      <Card className="w-full border border-border rounded-md ">
         <CardHeader>
           <CardTitle className="text-center">
-            <Heading3 className="font-bold">Masuk</Heading3>
+            <Heading3 className="font-bold">Buka brankas</Heading3>
             <CardDescription>
               Selamat datang kembali{" "}
-              <span className="font-extrabold text-neon-green">
+              <span className="font-extrabold text-highlight">
                 {userQuery.data?.email}
               </span>
             </CardDescription>
@@ -165,23 +161,23 @@ export const UnlockForm = () => {
             form="unlock-form"
             className="w-full rounded-md cursor-pointer"
           >
-            Submit
+            Buka brankas
           </SubmitButton>
 
           {loginMutation.error && (
-            <p className="my-4 text-red-600">
+            <p className="my-4 text-destructive">
               {getErrorMessage(loginMutation.error.code)}
             </p>
           )}
         </CardContent>
       </Card>
 
-      <p
-        className="text-red-600 text-center cursor-pointer"
+      <button type="button"
+        className="min-h-11 text-highlight text-center cursor-pointer"
         onClick={() => logout()}
       >
-        Logout
-      </p>
+        Keluar
+      </button>
     </div>
   );
 };

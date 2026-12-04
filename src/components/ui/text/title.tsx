@@ -1,40 +1,37 @@
-import { ShieldIC } from "@/components/ic/shield-ic";
-import { Heading5 } from "@/components/typography";
+import { ShieldCheck } from "lucide-react";
+import { Link } from "react-router";
 import { cn } from "@/lib/utils";
-import { useNavigate } from "react-router";
 
-type IcSize = "xs" | "md" | "xl";
-
-type TitleAppProps = {
-  canNavigate?: boolean;
-  icSize?: IcSize;
-  classname?: string;
-};
-export const AppTitle = ({
+export function AppTitle({
   canNavigate,
   icSize = "md",
   classname,
-}: TitleAppProps) => {
-  const icSz =
-    icSize === "xs" ? "size-4" : icSize === "md" ? "size-8" : "size-16";
-  const navigate = useNavigate();
-
-  const handleClick = () => {
-    if (!canNavigate) return;
-
-    navigate("/");
-  };
-
-  return (
-    <div
-      onClick={handleClick}
-      className={cn("shrink-0 flex gap-2 items-center", classname)}
-    >
-      <ShieldIC className={icSz} />
-      <Heading5 className="cursor-pointer">
-        <span className="text-neon-green">Lock</span>
-        Box
-      </Heading5>
-    </div>
+}: {
+  canNavigate?: boolean;
+  icSize?: "xs" | "md" | "xl";
+  classname?: string;
+}) {
+  const mark = (
+    <>
+      <ShieldCheck
+        aria-hidden="true"
+        className={cn(
+          "text-highlight",
+          { xs: "size-4", md: "size-7", xl: "size-16" }[icSize],
+        )}
+      />
+      LockBox
+    </>
   );
-};
+  const style = cn(
+    "inline-flex items-center gap-2 rounded-sm text-xl font-semibold tracking-tight",
+    classname,
+  );
+  return canNavigate ? (
+    <Link to="/" className={style}>
+      {mark}
+    </Link>
+  ) : (
+    <span className={style}>{mark}</span>
+  );
+}

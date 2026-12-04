@@ -9,7 +9,6 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
 } from "../ui/sidebar";
 import type React from "react";
 import {
@@ -27,8 +26,6 @@ import { AvatarDropdown } from "../ui/popover/avatar-dropdown";
 import { useGetUserQuery, useLogout } from "@/lib/auth";
 import { useAppStore } from "@/lib/store";
 import { AppTitle } from "../ui/text/title";
-import { useEffect, useState } from "react";
-import { LoadingScreen } from "../effects/loading-screen";
 import { Head } from "../seo/head";
 
 type DashboardMenu = {
@@ -44,7 +41,7 @@ const dashboardMenus: DashboardMenu[] = [
   {
     title: "Brankas",
     icon: BookKeyIcon,
-    href: paths.app.vault.path,
+    href: paths.app.vault.getHref(),
     end: true,
   },
   {
@@ -60,27 +57,12 @@ type DashboardLayoutProps = {
 };
 
 export const DashboardLayout = ({ children }: DashboardLayoutProps) => {
-  const [showLoading, setShowLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      setShowLoading(false);
-    }, 1500);
-
-    return () => clearTimeout(timer);
-  }, []);
-
-  if (showLoading) {
-    return <LoadingScreen />;
-  }
-
   return (
     <>
       <Head title="Dashboard" description="" />
-      <SidebarProvider className="relative max-w-full overflow-x-clip">
+      <SidebarProvider defaultOpen={window.matchMedia("(min-width: 1024px)").matches} className="relative max-w-full overflow-x-clip">
         <AppSidebar />
         <SidebarInset className="min-w-0 max-w-full overflow-x-clip">
-          <SidebarTrigger className="absolute top-5 cursor-pointer" />
           {children}
         </SidebarInset>
       </SidebarProvider>
@@ -101,28 +83,29 @@ export const AppSidebar = () => {
       <SidebarHeader className="p-4">
         <AppTitle classname="group-data-[collapsible=icon]:hidden" />
       </SidebarHeader>
-      <SidebarContent className="bg-void">
+      <SidebarContent className="px-2">
         <AvatarDropdown
           lock={() => {
             appStore.appCrypto.clear();
           }}
           accountSetting={() => {
-            navigate(paths.app.accountSetting.path);
+            setOpenMobile(false);
+            navigate(paths.app.accountSetting.getHref());
           }}
           logout={() => {
             logout();
             navigate(paths.landing.path, { replace: true });
           }}
         >
-          <div className="flex gap-2 p-2 mb-4 cursor-pointer items-center w-full hover:bg-forest">
-            <UserAvatar user={userQuery.data!} />
+          <button type="button" aria-label="Menu akun" className="mb-4 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md px-2 hover:bg-secondary">
+            <UserAvatar user={userQuery.data} />
 
             <BodyText className="flex-1 text-start truncate group-data-[state=collapsed] text-sm">
               {userQuery.data?.name}
             </BodyText>
 
             <ChevronDownIcon className="size-4" />
-          </div>
+          </button>
         </AvatarDropdown>
 
         <SidebarMenu>
@@ -141,7 +124,7 @@ export const AppSidebar = () => {
                       asChild
                       tooltip={item.title}
                       className={`text-sm
-                          ${isActive ? "bg-forest font-bold" : "bg-transparent"}  
+                          ${isActive ? "border-l-2 border-highlight bg-secondary text-foreground font-semibold" : "bg-transparent"}
                         `}
                     >
                       <div className="flex gap-3 items-center w-full">
@@ -159,14 +142,13 @@ export const AppSidebar = () => {
 
       <SidebarFooter>
         <SidebarMenuItem>
-          <NavLink to={paths.app.archive.getHref()}>
+          <NavLink to={paths.app.archive.getHref()} onClick={() => setOpenMobile(false)}>
             {({ isActive }) => (
-              <SidebarMenuButton
+              <SidebarMenuButton asChild
                 tooltip={"arsip"}
-                className={`text-sm flex gap-3 cursor-pointer ${isActive ? "bg-dark-forest" : "bg-transparent"}`}
+                className={`text-sm flex gap-3 cursor-pointer ${isActive ? "bg-secondary" : "bg-transparent"}`}
               >
-                <ArchiveIcon />
-                Arsip
+                <span><ArchiveIcon /> Arsip</span>
               </SidebarMenuButton>
             )}
           </NavLink>

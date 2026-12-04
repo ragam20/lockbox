@@ -1,3 +1,11 @@
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { UserAvatar } from "@/components/ui/avatar/user-avatar";
 import { SubmitButton } from "@/components/ui/button";
 import type { User } from "@/types/entity";
@@ -35,7 +43,7 @@ const menuItem = [
   {
     key: "deleteAvatar",
     label: "Hapus Avatar",
-    className: "text-red-400 cursor-pointer",
+    className: "text-destructive cursor-pointer",
   },
 ] satisfies AvatarMenuItem[];
 
@@ -47,6 +55,7 @@ type SetAvatarProps = {
 export const SetAvatar = ({ user, onChange }: SetAvatarProps) => {
   const avatarInputId = useId();
   const [avatarPreview, setAvatarPreview] = useState<string | null>(null);
+  const [confirmRemove, setConfirmRemove] = useState(false);
   const [avatarView, setAvatarView] = useState(false);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -105,14 +114,7 @@ export const SetAvatar = ({ user, onChange }: SetAvatarProps) => {
 
   const actionMap = {
     setAvatar: () => fileInputRef.current?.click(),
-    deleteAvatar: async () => {
-      await removeAvatarMutation.mutateAsync(undefined, {
-        onSuccess: async () => {
-          await queryClient.invalidateQueries({ queryKey: ["auth", "user"] });
-          toast.success("Berhasil hapus foto");
-        },
-      });
-    },
+    deleteAvatar: () => setConfirmRemove(true),
   } as const;
 
   return (
@@ -123,32 +125,70 @@ export const SetAvatar = ({ user, onChange }: SetAvatarProps) => {
         url={user.imgURL ?? ""}
       />
 
-      <UserAvatar
-        isLoading={isLoading}
-        onClick={isLoading ? undefined : () => setAvatarView(!avatarView)}
-        user={user}
-        className="cursor-pointer size-full **:data-[slot=avatar-fallback]:text-4xl"
-      />
-
+      <Dialog open={confirmRemove} onOpenChange={setConfirmRemove}>
+        <DialogContent>
+          <DialogTitle>Hapus foto profil?</DialogTitle>
+          <DialogDescription>
+            Foto profil akan diganti dengan inisial akun.
+          </DialogDescription>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setConfirmRemove(false)}>
+              Batal
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isLoading}
+              onClick={() =>
+                removeAvatarMutation.mutate(undefined, {
+                  onSuccess: async () => {
+                    await queryClient.invalidateQueries({
+                      queryKey: ["auth", "user"],
+                    });
+                    setConfirmRemove(false);
+                    toast.success("Foto profil dihapus.");
+                  },
+                  onError: () =>
+                    toast.error("Gagal menghapus foto. Coba lagi."),
+                })
+              }
+            >
+              Hapus foto
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <button
+        type="button"
+        aria-label="Lihat foto profil"
+        className="size-full rounded-full"
+        disabled={isLoading || !user.imgURL}
+        onClick={() => setAvatarView(true)}
+      >
+        <UserAvatar
+          isLoading={isLoading}
+          user={user}
+          className="cursor-pointer size-full **:data-[slot=avatar-fallback]:text-4xl"
+        />
+      </button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
           <SubmitButton
             disabled={isLoading}
             size="icon-sm"
-            className="absolute right-2 bottom-2 rounded-full bg-void/90 text-white shadow-md hover:bg-forest"
+            className="absolute right-2 bottom-2 rounded-full bg-background/90 text-foreground border hover:bg-secondary"
             aria-label="Pilih foto profil"
           >
             <CameraIcon className="size-4" />
-            <input
-              ref={fileInputRef}
-              id={avatarInputId}
-              type="file"
-              accept="image/*"
-              className="sr-only"
-              onChange={handleAvatarChange}
-            />
           </SubmitButton>
         </DropdownMenuTrigger>
+        <input
+          ref={fileInputRef}
+          id={avatarInputId}
+          type="file"
+          accept="image/*"
+          hidden
+          onChange={handleAvatarChange}
+        />
         <DropdownMenuContent>
           {menuItem.map((item) => {
             const action = actionMap[item.key];

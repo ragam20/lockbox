@@ -1,29 +1,26 @@
-import { useTheme } from "next-themes"
 import { Toaster as Sonner, type ToasterProps } from "sonner"
-import { CheckCircleIcon, InfoIcon, WarningIcon, XCircleIcon, SpinnerIcon } from "@phosphor-icons/react"
+import { CircleCheck, Info, TriangleAlert, CircleX, LoaderCircle } from "lucide-react"
 
 const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
-
   return (
     <Sonner
-      theme={theme as ToasterProps["theme"]}
+      theme="dark"
       className="toaster group"
       icons={{
         success: (
-          <CheckCircleIcon className="size-4" />
+          <CircleCheck className="size-4 text-success" />
         ),
         info: (
-          <InfoIcon className="size-4" />
+          <Info className="size-4 text-highlight" />
         ),
         warning: (
-          <WarningIcon className="size-4" />
+          <TriangleAlert className="size-4 text-warning" />
         ),
         error: (
-          <XCircleIcon className="size-4" />
+          <CircleX className="size-4 text-destructive" />
         ),
         loading: (
-          <SpinnerIcon className="size-4 animate-spin" />
+          <LoaderCircle className="size-4 animate-spin" />
         ),
       }}
       style={

@@ -1,8 +1,7 @@
-import { BodyMedium, BodyText, Heading3 } from "../typography";
-import { ArrowsClockwiseIcon, CopyIcon } from "@phosphor-icons/react";
-import { useState } from "react";
+import { Copy, Eye, EyeOff, KeyRound, RefreshCw } from "lucide-react";
+import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { cn, getPasswordStrength, type PasswordStrength } from "@/lib/utils";
+import { getPasswordStrength } from "@/lib/utils";
 import { Checkbox } from "./checkbox";
 import { Slider } from "./slider";
 import { Button } from "./button";
@@ -13,11 +12,12 @@ const DIGIT_CHARACTERS = "0123456789";
 const SYMBOL_CHARACTERS = "!@#$%^&*";
 
 const getRandomIndex = (max: number) => {
-  if (typeof window !== "undefined" && window.crypto?.getRandomValues) {
-    return window.crypto.getRandomValues(new Uint32Array(1))[0] % max;
-  }
-
-  return Math.floor(Math.random() * max);
+  const sample = new Uint32Array(1);
+  const limit = 2 ** 32 - (2 ** 32 % max);
+  do {
+    crypto.getRandomValues(sample);
+  } while (sample[0] >= limit);
+  return sample[0] % max;
 };
 
 const getRandomCharacter = (characters: string) => {
@@ -54,20 +54,8 @@ const buildPassword = (
   return shuffleCharacters(passwordCharacters);
 };
 
-const getPasswordCharacterClassName = (character: string) => {
-  if (SYMBOL_CHARACTERS.includes(character)) {
-    return "text-[#c9523c]";
-  }
-
-  if (DIGIT_CHARACTERS.includes(character)) {
-    return "text-[#82c46c]";
-  }
-
-  return "text-white";
-};
-
 export const PasswordGeneratorBox = () => {
-  const minTotalCharacters = 0;
+  const minTotalCharacters = 6;
   const defaultTotalCharacters = 6;
   const [checkLower, setCheckLower] = useState(true);
   const [checkUpper, setCheckUpper] = useState(true);
@@ -92,11 +80,12 @@ export const PasswordGeneratorBox = () => {
   const hasSymbolOnly =
     checkSymbol && !checkLower && !checkUpper && !checkDigit;
   const hasInvalidSelection = hasNoSelection || hasSymbolOnly;
-  const showSelectionError = hasInvalidSelection;
-  const highlightAllOptions = showSelectionError && hasNoSelection;
   const selectedCharacterLength = totalCharacters[0];
-  const [passwordStrength, setPasswordStrength] =
-    useState<PasswordStrength | null>(null);
+  const [visible, setVisible] = useState(false);
+  const strength = useMemo(
+    () => (password ? getPasswordStrength(password) : null),
+    [password],
+  );
 
   const characterOptions = [
     {
@@ -104,43 +93,28 @@ export const PasswordGeneratorBox = () => {
       label: "a-z",
       onCheckedChange: setCheckLower,
       characters: LOWERCASE_CHARACTERS,
-      highlightError: highlightAllOptions,
     },
     {
       checked: checkUpper,
       label: "A-Z",
       onCheckedChange: setCheckUpper,
       characters: UPPERCASE_CHARACTERS,
-      highlightError: highlightAllOptions,
     },
     {
       checked: checkDigit,
       label: "0-9",
       onCheckedChange: setCheckDigit,
       characters: DIGIT_CHARACTERS,
-      highlightError: highlightAllOptions,
     },
     {
       checked: checkSymbol,
       label: "!@#$%^&*",
       onCheckedChange: setCheckSymbol,
       characters: SYMBOL_CHARACTERS,
-      highlightError:
-        highlightAllOptions || (showSelectionError && hasSymbolOnly),
     },
   ];
 
   const generatePassword = () => {
-    if (selectedCharacterLength < 6) {
-      toast.error("Karakter minimal 6 untuk generate password.");
-      return;
-    }
-
-    if (hasInvalidSelection) {
-      setPassword("");
-      return;
-    }
-
     const selectedCharacterSets = characterOptions
       .filter((option) => option.checked)
       .map((option) => option.characters);
@@ -150,7 +124,7 @@ export const PasswordGeneratorBox = () => {
       selectedCharacterLength,
     );
     setPassword(password);
-    setPasswordStrength(getPasswordStrength(password));
+    setVisible(false);
   };
 
   const copyPassword = async () => {
@@ -168,115 +142,106 @@ export const PasswordGeneratorBox = () => {
   };
 
   return (
-    <div className="py-4 flex flex-col gap-4 xl:flex-none border border-white rounded-md mx-auto">
-      <div className="p-6 flex flex-col gap-4">
-        <Heading3 className="text-pistachio text-center">
+    <section
+      aria-labelledby="generator-title"
+      className="rounded-lg border bg-card"
+    >
+      <header className="flex items-center gap-3 border-b p-4 md:px-6">
+        <KeyRound size={20} className="text-highlight" />
+        <h2 id="generator-title" className="type-heading-3">
           Password Generator
-        </Heading3>
-        <BodyText className="text-center text-(--shade40)">
-          Tingkatkan keamanan akun kamu dengan password kuat. Gunakan Password
-          Generator dari Lockbox untuk membuatnya secara instan.
-        </BodyText>
-      </div>
-
-      <div className="px-5">
-        <BodyText
-          className={cn(
-            "m-auto min-h-14 text-center break-all",
-            !password && "text-muted",
-          )}
-        >
-          {password
-            ? password.split("").map((character, index) => (
-                <span
-                  key={`${character}-${index}`}
-                  className={getPasswordCharacterClassName(character)}
+        </h2>
+      </header>
+      <div className="grid gap-6 p-4 md:p-6">
+        <div>
+          <p className="mb-2 text-[13px] font-medium text-muted-foreground">
+            Password baru · belum disimpan
+          </p>
+          <div className="flex min-h-14 items-center gap-2 rounded-md border bg-background px-3">
+            <output className="min-w-0 flex-1 break-all font-mono">
+              {password
+                ? visible
+                  ? password
+                  : "••••••••"
+                : "Belum ada password"}
+            </output>
+            <Button
+              variant="ghost"
+              size="icon"
+              aria-label={
+                visible ? "Sembunyikan password" : "Tampilkan password"
+              }
+              aria-pressed={visible}
+              disabled={!password}
+              onClick={() => setVisible(!visible)}
+            >
+              {visible ? <EyeOff /> : <Eye />}
+            </Button>
+          </div>
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 sm:gap-8">
+          <div>
+            <p className="flex justify-between font-medium">
+              Panjang password{" "}
+              <span className="font-mono text-highlight">
+                {selectedCharacterLength}
+              </span>
+            </p>
+            <Slider
+              aria-label="Panjang password"
+              value={totalCharacters}
+              max={128}
+              min={minTotalCharacters}
+              step={2}
+              onValueChange={setTotalCharacters}
+              className="min-h-11"
+            />
+          </div>
+          <fieldset>
+            <legend className="font-medium">Karakter</legend>
+            <div className="flex flex-wrap gap-x-3">
+              {characterOptions.map((option) => (
+                <label
+                  key={option.label}
+                  className="flex min-h-11 items-center gap-1.5 font-mono text-xs"
                 >
-                  {character}
-                </span>
-              ))
-            : "Password akan muncul di sini setelah diacak."}
-        </BodyText>
-      </div>
-
-      <div
-        id="pass-config"
-        className="mx-auto md:mx-14 flex flex-col gap-4 items-center xl:flex-row xl:gap-0 md:justify-between "
-      >
-        <div className="flex gap-4 w-full md:w-xl">
-          <BodyText>Karakter: {selectedCharacterLength}</BodyText>
-          <Slider
-            value={totalCharacters}
-            max={128}
-            min={minTotalCharacters}
-            step={2}
-            onValueChange={(v) => setTotalCharacters(v)}
-            className="
-              w-full
-              **:data-[slot=slider-track]:bg-pistachio
-              **:data-[slot=slider-range]:bg-neon-green
-              **:data-[slot=slider-thumb]:border-dark-forest
-              **:data-[slot=slider-thumb]:bg-dark-forest
-            "
-          />
-        </div>
-
-        <div className="flex gap-4 ">
-          {characterOptions.map((option) => (
-            <div key={option.label} className="flex gap-2 items-center">
-              <Checkbox
-                className={cn(
-                  "border-neon-green data-checked:border-neon-green data-checked:bg-neon-green data-checked:text-dark-forest",
-                  option.highlightError &&
-                    "border-red-500 data-checked:border-red-500 data-checked:bg-red-500 data-checked:text-white",
-                )}
-                checked={option.checked}
-                onCheckedChange={(checked) => {
-                  option.onCheckedChange(checked === true);
-                }}
-              />
-              <BodyMedium
-                className={cn(option.highlightError && "text-red-500")}
-              >
-                {option.label}
-              </BodyMedium>
+                  <Checkbox
+                    checked={option.checked}
+                    onCheckedChange={(checked) =>
+                      option.onCheckedChange(checked === true)
+                    }
+                  />
+                  {option.label}
+                </label>
+              ))}
             </div>
-          ))}
+            {hasInvalidSelection && (
+              <p role="alert" className="text-destructive">
+                Pilih setidaknya satu kelompok huruf atau angka.
+              </p>
+            )}
+          </fieldset>
+        </div>
+        {strength && (
+          <div className="border-t pt-4 text-sm text-muted-foreground">
+            Kekuatan password{" "}
+            <span className="font-medium" style={{ color: strength.color }}>
+              {strength.label}
+            </span>
+            <span className="mt-1 block text-xs">
+              Estimasi waktu tebak: {strength.estimation}
+            </span>
+          </div>
+        )}
+        <div className="flex flex-wrap gap-2">
+          <Button disabled={hasInvalidSelection} onClick={generatePassword}>
+            <RefreshCw /> Acak password
+          </Button>
+          <Button variant="outline" disabled={!password} onClick={copyPassword}>
+            <Copy /> Salin password
+          </Button>
         </div>
       </div>
-
-      <div className="my-4 mx-auto flex flex-col md:flex-row gap-18 items-center">
-        <BodyText>
-          Kekuatan password:{" "}
-          <span style={{ color: passwordStrength?.color }}>
-            {passwordStrength ? passwordStrength.label : "-"}
-          </span>
-        </BodyText>
-        <BodyText>
-          Estimasi crack:{" "}
-          <span style={{ color: passwordStrength?.color }}>
-            {passwordStrength ? passwordStrength.estimation : "-"}
-          </span>
-        </BodyText>
-      </div>
-
-      <div className="w-full px-6 flex gap-4 items-center justify-center">
-        <Button
-          className="cursor-pointer rounded-md py-4 px-8"
-          onClick={copyPassword}
-        >
-          <CopyIcon data-icon="inline-start" />
-          Salin password
-        </Button>
-        <Button
-          variant={"outline"}
-          className="cursor-pointer rounded-md py-4 px-8"
-          onClick={generatePassword}
-        >
-          <ArrowsClockwiseIcon data-icon="inline-start" />
-          Acak password
-        </Button>
-      </div>
-    </div>
+    </section>
   );
 };

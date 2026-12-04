@@ -7,7 +7,7 @@ import { useQuery } from "@tanstack/react-query";
 
 export const getItems = async (params: VaultApiParams) => {
   const resp = await privateApi<PaginationResponse<VaultItem[]>>(
-    "/vault/items",
+    params.favorite ? "/vault/items/favorites" : "/vault/items",
     {
       params,
     },

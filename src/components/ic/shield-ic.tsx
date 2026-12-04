@@ -13,13 +13,13 @@ export const ShieldIC = ({
   className,
   animated = false,
 }: ShieldICProps) => {
-  const baseStroke = stroke ?? "#36f4a4";
+  const baseStroke = stroke ?? "var(--highlight)";
 
   return (
     <svg className={cn("size-4", className)} viewBox="0 0 24 24" fill="none">
       <path
         d={SHIELD_PATH}
-        stroke={animated ? "#22382f" : baseStroke}
+        stroke={animated ? "var(--border)" : baseStroke}
         strokeWidth="2"
         strokeLinecap="round"
         strokeLinejoin="round"
