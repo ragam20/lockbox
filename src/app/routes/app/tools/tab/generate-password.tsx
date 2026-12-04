@@ -2,7 +2,7 @@ import { PasswordGeneratorBox } from "@/components/ui/password-generator-box";
 
 export const GeneratePassword = () => {
   return (
-    <div className="w-full md:w-280 px-4 mx-auto mt-8">
+    <div className="w-full max-w-3xl">
       <PasswordGeneratorBox />
     </div>
   );

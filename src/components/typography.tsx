@@ -94,7 +94,7 @@ const CaptionText = createTypographyComponent(
 const OverlineText = createTypographyComponent(
   "p",
   "typography-overline",
-  "type-overline text-neon-green"
+  "type-overline text-highlight"
 )
 
 export {

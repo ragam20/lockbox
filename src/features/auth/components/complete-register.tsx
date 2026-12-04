@@ -93,7 +93,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
 
   if (verficationLoading) {
     return (
-      <div className="p-8 w-68 border border-forest rounded-md flex flex-col items-center gap-4 justify-center">
+      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
         <Heading4 className="text-center text-sm">
           Menunggu verifikasi...
         </Heading4>
@@ -104,7 +104,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
 
   if (verificationError) {
     return (
-      <div className="p-8 w-68 border border-forest rounded-md flex flex-col items-center gap-4 justify-center">
+      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
         <Heading4 className="text-center text-sm">
           Gagal mendaftar. Silakan daftar kembali!.
         </Heading4>
@@ -122,7 +122,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
 
   if (registerMutation.isSuccess) {
     return (
-      <div className="p-8 w-68 border border-forest rounded-md flex flex-col items-center gap-4 justify-center">
+      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
         <Heading4 className="text-center text-sm">
           Berhasil mendaftar. Silakan ke halaman login.
         </Heading4>
@@ -179,14 +179,14 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
   };
 
   return (
-    <Card className="w-90 border border-forest rounded-md">
+    <Card className="w-full border border-border rounded-md">
       <CardHeader>
         <CardTitle className="text-center">
           <Heading3 className="font-bold">Daftar</Heading3>
         </CardTitle>
         <CardDescription className="text-center">
           Daftar untuk email{" "}
-          <span className="font-bold text-neon-green">{email}</span>
+          <span className="font-bold text-highlight">{email}</span>
         </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-2">
@@ -223,7 +223,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
                 </PasswordFormField>
                 {passwordMeter && (
                   <div className="-mt-2 mb-2">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-forest/15">
+                    <div className="h-2 w-full overflow-hidden rounded-full bg-secondary/15">
                       <div
                         className="h-full rounded-full transition-all duration-300 ease-out"
                         style={{
@@ -270,7 +270,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
         </SubmitButton>
 
         {registerMutation.error && (
-          <p className="my-4 text-red-600">{registerMutation.error.message}</p>
+          <p className="my-4 text-destructive">{registerMutation.error.message}</p>
         )}
       </CardContent>
     </Card>

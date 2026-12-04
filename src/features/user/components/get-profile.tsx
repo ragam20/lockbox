@@ -33,9 +33,11 @@ export const Profile = () => {
     });
   };
 
+  if (!user) return <p role="status">{userQuery.isError ? "Gagal memuat akun." : "Memuat akun…"}</p>;
+
   return (
     <div className="w-full">
-      <SetAvatar user={user!} />
+      <SetAvatar user={user} />
 
       <div>
         <Form
@@ -59,7 +61,7 @@ export const Profile = () => {
                 <Input
                   disabled
                   className="py-5"
-                  placeholder={user?.email ?? ""}
+                  value={user?.email ?? ""}
                 />
               </FormField>
 
@@ -67,7 +69,7 @@ export const Profile = () => {
                 <div className="mt-8 flex justify-end gap-3">
                   <Button
                     type="button"
-                    className="bg-red-600 text-white hover:bg-red-700"
+                    variant="outline"
                     onClick={() => {
                       reset(defaultValues);
                     }}

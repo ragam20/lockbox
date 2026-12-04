@@ -39,7 +39,6 @@ export const OtpForm = () => {
   const [step, setStep] = useState<Step>("request");
   const [email, setEmail] = useState("");
   const [expiresIn, setExpiresIn] = useState(0);
-  const hasRequestedOtp = Boolean(email);
 
   const navigate = useNavigate();
 
@@ -91,17 +90,8 @@ export const OtpForm = () => {
     setExpiresIn(0);
   };
 
-  const handleChangeStep = (nextStep: Step) => {
-    if (step === "verify" && nextStep === "request") {
-      restartSession();
-      return;
-    }
-
-    setStep(nextStep);
-  };
-
   return (
-    <Card className="w-90 border border-forest rounded-md">
+    <Card className="w-full border border-border rounded-md">
       <CardHeader>
         <CardTitle className="text-center">
           <Heading5 className="font-bold">
@@ -135,51 +125,8 @@ export const OtpForm = () => {
             onSubmit={handleVerifyOtp}
           />
         )}
-
-        <StepButtons
-          currentStep={step}
-          canOpenVerify={hasRequestedOtp}
-          onChangeStep={handleChangeStep}
-        />
       </CardContent>
     </Card>
-  );
-};
-
-type StepButtonsProps = {
-  currentStep: Step;
-  canOpenVerify: boolean;
-  onChangeStep: (step: Step) => void;
-};
-
-const StepButtons = ({
-  currentStep,
-  canOpenVerify,
-  onChangeStep,
-}: StepButtonsProps) => {
-  const steps: Array<{ label: string; value: Step; disabled: boolean }> = [
-    { label: "Request OTP", value: "request", disabled: false },
-    { label: "Verify OTP", value: "verify", disabled: !canOpenVerify },
-  ];
-
-  return (
-    <div className="my-4 flex items-center justify-center gap-3">
-      {steps.map((step, index) => (
-        <button
-          key={step.value}
-          type="button"
-          aria-label={step.label}
-          disabled={step.disabled}
-          onClick={() => onChangeStep(step.value)}
-          className={cn(
-            "size-3 rounded-full border border-neon-green transition-colors disabled:cursor-not-allowed disabled:border-muted-foreground disabled:opacity-40",
-            currentStep === step.value && "bg-neon-green",
-          )}
-        >
-          <span className="sr-only">{index + 1}</span>
-        </button>
-      ))}
-    </div>
   );
 };
 
@@ -205,7 +152,7 @@ const RequestOtp = ({
   return (
     <>
       {errorMessage && (
-        <BodyText className="text-xs text-red-600">
+        <BodyText className="text-xs text-destructive">
           {getErrorMessage(errorMessage)}
         </BodyText>
       )}
@@ -223,24 +170,19 @@ const RequestOtp = ({
         )}
       </Form>
 
-      <div className="grid grid-cols-2 gap-2">
-        <Button type="button" variant="outline" disabled className="rounded-md">
-          Kembali
-        </Button>
-        <SubmitButton
-          loading={isLoading}
-          type="submit"
-          form="request-otp-form"
-          className="rounded-md cursor-pointer"
-        >
-          Request OTP
-        </SubmitButton>
-      </div>
+      <SubmitButton
+        loading={isLoading}
+        type="submit"
+        form="request-otp-form"
+        className="w-full"
+      >
+        Kirim kode OTP
+      </SubmitButton>
 
       <BodyText className="text-white text-xs mt-4 text-center">
         Belum punya akun?{" "}
         <Link to={paths.auth.register.path}>
-          <span className="text-neon-green cursor-pointer">Daftar</span>
+          <span className="text-highlight cursor-pointer">Daftar</span>
         </Link>
       </BodyText>
     </>
@@ -294,7 +236,7 @@ const VerifyOtp = ({
   return (
     <>
       <div className="space-y-1">
-        <BodyText className={cn("text-xs", isExpired && "text-red-600")}>
+        <BodyText className={cn("text-xs", isExpired && "text-destructive")}>
           {isExpired ? "OTP expired" : `Expires in ${expiresIn}s`}
         </BodyText>
       </div>
@@ -304,7 +246,12 @@ const VerifyOtp = ({
         onSubmit={handleSubmit}
         className="flex flex-col items-center gap-3"
       >
+        <label htmlFor="otp-code">Kode OTP</label>
         <InputOTP
+          id="otp-code"
+          autoComplete="one-time-code"
+          aria-invalid={Boolean(error || isError)}
+          aria-describedby={error ? "otp-error" : undefined}
           maxLength={6}
           value={code}
           onChange={(value) => {
@@ -317,18 +264,26 @@ const VerifyOtp = ({
           disabled={isExpired}
           containerClassName="justify-center"
         >
-          <InputOTPGroup className="flex items-center gap-2">
+          <InputOTPGroup className="flex items-center gap-1">
             {Array.from({ length: 6 }).map((_, index) => (
               <InputOTPSlot
                 key={index}
                 index={index}
-                className={cn("size-10 text-base", isError && "border-red-600")}
+                className={cn("text-base", isError && "border-destructive")}
               />
             ))}
           </InputOTPGroup>
         </InputOTP>
 
-        {error && <BodyText className="text-xs text-red-600">{error}</BodyText>}
+        {error && (
+          <BodyText
+            id="otp-error"
+            role="alert"
+            className="text-xs text-destructive"
+          >
+            {error}
+          </BodyText>
+        )}
       </form>
 
       {isExpired ? (
