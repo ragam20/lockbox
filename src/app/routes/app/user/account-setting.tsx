@@ -6,9 +6,11 @@ export const AccountSettingRoute = () => {
   return (
     <ContentLayout>
       <Head title="Akun" description="pengaturan akun" />
-      <div className="w-full max-w-xl p-4 md:p-6">
+      <div className="mx-auto w-full max-w-xl p-4 md:p-6">
         <h1 className="type-heading-1 mb-6">Pengaturan akun</h1>
-        <section className="rounded-md border bg-card p-4 md:p-6"><Profile /></section>
+        <section className="rounded-md border bg-card p-4 md:p-6">
+          <Profile />
+        </section>
       </div>
     </ContentLayout>
   );

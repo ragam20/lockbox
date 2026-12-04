@@ -1,7 +1,9 @@
+import { KeyRound, Settings2, type LucideIcon } from "lucide-react";
+import { Tabs as TabsPrimitive } from "radix-ui";
 import { ContentLayout } from "@/components/layouts/content-layout";
 import { Head } from "@/components/seo/head";
-import { BodyText } from "@/components/typography";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Button } from "@/components/ui/button";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { TuningArgon } from "./tab/tuning-argon";
 import { GeneratePassword } from "./tab/generate-password";
 
@@ -9,7 +11,10 @@ export const ToolRoute = () => {
   return (
     <ContentLayout>
       <Head title="Peralatan" description="tools" />
-      <div className="p-4 md:p-6"><h1 className="type-heading-1">Alat</h1><ToolTab /></div>
+      <div className="mx-auto w-full max-w-screen-2xl p-4 md:p-6">
+        <h1 className="type-heading-1 mb-6">Alat</h1>
+        <ToolTab />
+      </div>
     </ContentLayout>
   );
 };
@@ -17,6 +22,7 @@ export const ToolRoute = () => {
 type ToolSection = {
   value: string;
   title: string;
+  icon: LucideIcon;
   section: React.ReactNode;
 };
 
@@ -24,38 +30,39 @@ const toolsSections: ToolSection[] = [
   {
     value: "algo-tuning",
     title: "Pengaturan Algoritma",
+    icon: Settings2,
     section: <TuningArgon />,
   },
   {
     value: "generate-password",
     title: "Password Acak",
+    icon: KeyRound,
     section: <GeneratePassword />,
   },
 ];
 
 const ToolTab = () => {
   return (
-    <Tabs
-      defaultValue={toolsSections[0].value}
-      className="w-full mt-4"
-      orientation="horizontal"
-    >
-      <TabsList className="h-auto w-fit items-stretch justify-start gap-2">
-        {toolsSections.map((section) => {
-          return (
-            <TabsTrigger
-              key={section.value}
-              value={section.value}
-              className="h-10 flex-1 cursor-pointer px-3 py-2 data-[state=active]:bg-secondary data-[state=active]:text-foreground rounded-md"
+    <Tabs defaultValue={toolsSections[0].value} className="gap-0">
+      <TabsPrimitive.List
+        aria-label="Kategori alat"
+        className="mb-4 flex flex-wrap gap-1 border-b pb-3"
+      >
+        {toolsSections.map(({ value, title, icon: Icon }) => (
+          <TabsPrimitive.Trigger key={value} value={value} asChild>
+            <Button
+              variant="ghost"
+              className="px-3 data-[state=active]:bg-card data-[state=active]:text-highlight"
             >
-              <BodyText className="text-sm">{section.title}</BodyText>
-            </TabsTrigger>
-          );
-        })}
-      </TabsList>
+              <Icon />
+              {title}
+            </Button>
+          </TabsPrimitive.Trigger>
+        ))}
+      </TabsPrimitive.List>
 
       {toolsSections.map((item) => (
-        <TabsContent key={item.value} value={item.value} className="mt-6">
+        <TabsContent key={item.value} value={item.value}>
           {item.section}
         </TabsContent>
       ))}
