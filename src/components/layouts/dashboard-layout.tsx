@@ -80,8 +80,8 @@ export const AppSidebar = () => {
 
   return (
     <Sidebar collapsible="icon" className="group">
-      <SidebarHeader className="p-4">
-        <AppTitle classname="group-data-[collapsible=icon]:hidden" />
+      <SidebarHeader className="p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+        <AppTitle labelClassName="group-data-[collapsible=icon]:sr-only" />
       </SidebarHeader>
       <SidebarContent className="px-2">
         <AvatarDropdown
@@ -97,14 +97,14 @@ export const AppSidebar = () => {
             navigate(paths.landing.path, { replace: true });
           }}
         >
-          <button type="button" aria-label="Menu akun" className="mb-4 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md px-2 hover:bg-secondary">
+          <button type="button" aria-label="Menu akun" className="mb-4 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md px-2 hover:bg-secondary group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
             <UserAvatar user={userQuery.data} />
 
-            <BodyText className="flex-1 text-start truncate group-data-[state=collapsed] text-sm">
+            <BodyText className="flex-1 text-start truncate text-sm group-data-[collapsible=icon]:hidden">
               {userQuery.data?.name}
             </BodyText>
 
-            <ChevronDownIcon className="size-4" />
+            <ChevronDownIcon className="size-4 group-data-[collapsible=icon]:hidden" />
           </button>
         </AvatarDropdown>
 
@@ -123,13 +123,13 @@ export const AppSidebar = () => {
                     <SidebarMenuButton
                       asChild
                       tooltip={item.title}
-                      className={`text-sm
+                      className={`text-sm group-data-[collapsible=icon]:justify-center
                           ${isActive ? "border-l-2 border-highlight bg-secondary text-foreground font-semibold" : "bg-transparent"}
                         `}
                     >
                       <div className="flex gap-3 items-center w-full">
-                        <item.icon className="size-4" />
-                        <p>{item.title}</p>
+                        <item.icon aria-hidden="true" className="size-4" />
+                        <p className="group-data-[collapsible=icon]:sr-only">{item.title}</p>
                       </div>
                     </SidebarMenuButton>
                   )}
@@ -146,9 +146,12 @@ export const AppSidebar = () => {
             {({ isActive }) => (
               <SidebarMenuButton asChild
                 tooltip={"arsip"}
-                className={`text-sm flex gap-3 cursor-pointer ${isActive ? "bg-secondary" : "bg-transparent"}`}
+                className={`text-sm flex gap-3 cursor-pointer group-data-[collapsible=icon]:justify-center ${isActive ? "bg-secondary" : "bg-transparent"}`}
               >
-                <span><ArchiveIcon /> Arsip</span>
+                <span>
+                  <ArchiveIcon aria-hidden="true" />
+                  <span className="group-data-[collapsible=icon]:sr-only">Arsip</span>
+                </span>
               </SidebarMenuButton>
             )}
           </NavLink>

@@ -6,10 +6,12 @@ export function AppTitle({
   canNavigate,
   icSize = "md",
   classname,
+  labelClassName,
 }: {
   canNavigate?: boolean;
   icSize?: "xs" | "md" | "xl";
   classname?: string;
+  labelClassName?: string;
 }) {
   const mark = (
     <>
@@ -20,7 +22,7 @@ export function AppTitle({
           { xs: "size-4", md: "size-7", xl: "size-16" }[icSize],
         )}
       />
-      LockBox
+      <span className={labelClassName}>LockBox</span>
     </>
   );
   const style = cn(
