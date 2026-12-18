@@ -15,19 +15,19 @@ export const VerifyEmail = ({ token }: VerifyEmailProps) => {
 
   if (verifyStatus === "loading" || verifyStatus === "idle") {
     return (
-      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
-        <Heading4 className="text-center text-sm">
+      <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
+        <Heading4>
           Menunggu verifikasi...
         </Heading4>
-        <LoaderCircle className="size-12 animate-spin" />
+        <LoaderCircle className="size-8 animate-spin text-highlight" />
       </div>
     );
   }
 
   if (verifyStatus === "success") {
     return (
-      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
-        <Heading4 className="text-sm">Verifikasi Berhasil</Heading4>
+      <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
+        <Heading4>Verifikasi Berhasil</Heading4>
         <CircleCheck aria-hidden="true" className="size-10 text-success" />
         <Button
           onClick={() => {
@@ -45,8 +45,8 @@ export const VerifyEmail = ({ token }: VerifyEmailProps) => {
 
   if (verifyStatus === "error") {
     return (
-      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
-        <Heading4 className="text-sm">Verifikasi Gagal</Heading4>
+      <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
+        <Heading4>Verifikasi Gagal</Heading4>
         <CircleX aria-hidden="true" className="size-10 text-destructive" />
         <Button
           onClick={() => {

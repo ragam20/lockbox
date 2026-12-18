@@ -1,4 +1,4 @@
-import { ShieldCheck } from "lucide-react";
+import { ShieldIC } from "@/components/ic/shield-ic";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
@@ -15,8 +15,7 @@ export function AppTitle({
 }) {
   const mark = (
     <>
-      <ShieldCheck
-        aria-hidden="true"
+      <ShieldIC
         className={cn(
           "text-highlight",
           { xs: "size-4", md: "size-7", xl: "size-16" }[icSize],

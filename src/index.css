@@ -21,6 +21,7 @@
   --color-highlight: var(--highlight);
   --color-success: var(--success);
   --color-warning: var(--warning);
+  --color-primary-interactive: var(--primary-interactive);
   --color-primary-hover: var(--primary-hover);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
@@ -66,6 +67,7 @@
   --muted-foreground: #94a3b8;
   --primary: #6366f1;
   --primary-hover: #4f46e5;
+  --primary-interactive: #5753e8;
   --highlight: #818cf8;
   --secondary: #334155;
   --border: #293548;
@@ -94,36 +96,14 @@
 }
 
 @layer components {
-  .fading-grid {
-    position: relative;
-    isolation: isolate;
+  .type-display-xl {
+    font-size: clamp(2.25rem, 4.5vw, 3.25rem);
+    font-weight: 650;
+    letter-spacing: -0.045em;
+    line-height: 1.1;
   }
-
-  @supports (mask-image: radial-gradient(black, transparent)) {
-    .fading-grid::before {
-      --grid-size: 24px;
-      content: "";
-      position: absolute;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      background-image:
-        linear-gradient(to right, var(--border) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--border) 1px, transparent 1px);
-      background-position: center;
-      background-size: var(--grid-size) var(--grid-size);
-      mask-image: radial-gradient(ellipse closest-side, black 20%, transparent 100%);
-    }
-
-    @media (width >= 48rem) {
-      .fading-grid::before {
-        --grid-size: 32px;
-      }
-    }
-  }
-
-  .type-display-xl, .type-heading-1 { font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; }
-  .type-heading-2, .type-heading-3 { font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
+  .type-heading-1 { letter-spacing: -0.03em; font-size: 1.75rem; line-height: 2.25rem; font-weight: 600; }
+  .type-heading-2, .type-heading-3 { letter-spacing: -0.02em; font-size: 1.25rem; line-height: 1.75rem; font-weight: 600; }
   .type-heading-4, .type-heading-5 { font-size: 1.125rem; line-height: 1.5rem; font-weight: 600; }
   .type-body-large, .type-body, .type-body-medium { font-size: .875rem; line-height: 1.375rem; }
   .type-body-medium { font-weight: 500; }
@@ -137,8 +117,31 @@
   ::selection { @apply bg-highlight text-background; }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .shield-draw path:first-child {
+    stroke-dasharray: 1;
+    animation: trace-shield 560ms ease-out both;
+  }
+
+  .shield-draw path:last-child {
+    transform-origin: center;
+    animation: show-keyhole 240ms 560ms ease-out both;
+  }
+}
+
+@keyframes trace-shield {
+  from { stroke-dashoffset: 1; fill-opacity: 0; }
+  to { stroke-dashoffset: 0; fill-opacity: 0.12; }
+}
+
+@keyframes show-keyhole {
+  from { opacity: 0; transform: scale(0.7); }
+  to { opacity: 1; transform: scale(1); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
+    animation-delay: 0s !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

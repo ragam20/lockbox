@@ -8,7 +8,7 @@ import {
 import { Form, PasswordFormField } from "@/components/ui/form/form";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/button";
-import { Heading3 } from "@/components/typography";
+import { LockKeyhole } from "lucide-react";
 import { useEffect, useState } from "react";
 import { z } from "zod";
 import {
@@ -31,7 +31,6 @@ import {
 } from "@/lib/crypto/keys";
 import { Navigate, useNavigate } from "react-router";
 import { paths } from "@/config/paths";
-import { cn } from "@/lib/utils";
 import { LoadingScreen } from "@/components/effects/loading-screen";
 
 const loginSchema = z.object({
@@ -123,24 +122,20 @@ export const UnlockForm = () => {
 
   return (
     <div className="flex flex-col gap-5">
-      <Card className="w-full border border-border rounded-md ">
+      <Card>
         <CardHeader>
-          <CardTitle className="text-center">
-            <Heading3 className="font-bold">Buka brankas</Heading3>
-            <CardDescription>
-              Selamat datang kembali{" "}
-              <span className="font-extrabold text-highlight">
-                {userQuery.data?.email}
-              </span>
-            </CardDescription>
+          <LockKeyhole className="mb-2 size-8 justify-self-center text-highlight" />
+          <CardTitle>
+            <h1 className="type-heading-1">Buka brankas</h1>
           </CardTitle>
+          <CardDescription>{userQuery.data?.email}</CardDescription>
         </CardHeader>
-        <CardContent className="flex flex-col gap-2">
+        <CardContent className="flex flex-col gap-5">
           <Form id="unlock-form" schema={loginSchema} onSubmit={onSubmitForm}>
             {({ register, errors }) => (
               <>
                 <PasswordFormField
-                  label="Password"
+                  label="Password utama"
                   error={errors.password}
                   showPassword={showPassword}
                   setShowPassword={setShowPassword}
@@ -148,7 +143,6 @@ export const UnlockForm = () => {
                   <Input
                     type={showPassword ? "text" : "password"}
                     placeholder="masukkan password"
-                    className={cn("rounded-md")}
                     {...register("password")}
                   />
                 </PasswordFormField>

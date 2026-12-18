@@ -46,13 +46,13 @@ const ToolTab = () => {
     <Tabs defaultValue={toolsSections[0].value} className="gap-0">
       <TabsPrimitive.List
         aria-label="Kategori alat"
-        className="mb-4 flex flex-wrap gap-1 border-b pb-3"
+        className="mb-6 flex flex-wrap gap-1 border-b pb-3"
       >
         {toolsSections.map(({ value, title, icon: Icon }) => (
           <TabsPrimitive.Trigger key={value} value={value} asChild>
             <Button
               variant="ghost"
-              className="px-3 data-[state=active]:bg-card data-[state=active]:text-highlight"
+              className="px-3 text-muted-foreground data-[state=active]:bg-primary/15 data-[state=active]:text-foreground data-[state=active]:font-semibold data-[state=active]:[&_svg]:text-highlight"
             >
               <Icon />
               {title}
