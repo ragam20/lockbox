@@ -118,7 +118,7 @@ export const SetAvatar = ({ user, onChange }: SetAvatarProps) => {
   } as const;
 
   return (
-    <div className="relative mx-auto mb-8 size-36">
+    <div className="relative size-24 shrink-0">
       <PhotoView
         open={avatarView}
         setOpen={setAvatarView}
@@ -175,7 +175,7 @@ export const SetAvatar = ({ user, onChange }: SetAvatarProps) => {
           <SubmitButton
             disabled={isLoading}
             size="icon-sm"
-            className="absolute right-2 bottom-2 rounded-full bg-background/90 text-foreground border hover:bg-secondary"
+            className="absolute -right-1 -bottom-1 rounded-full bg-background/90 text-foreground border hover:bg-secondary"
             aria-label="Pilih foto profil"
           >
             <CameraIcon className="size-4" />

@@ -15,11 +15,10 @@ import {
   type LucideProps,
   BookKeyIcon,
   ToolboxIcon,
-  ChevronDownIcon,
+  ChevronsUpDown,
   ArchiveIcon,
 } from "lucide-react";
 import { useSidebar } from "../ui/sidebar-context";
-import { BodyText } from "../typography";
 import { NavLink, useNavigate } from "react-router";
 import { UserAvatar } from "../ui/avatar/user-avatar";
 import { AvatarDropdown } from "../ui/popover/avatar-dropdown";
@@ -48,6 +47,12 @@ const dashboardMenus: DashboardMenu[] = [
     title: "Alat",
     icon: ToolboxIcon,
     href: paths.app.tool.getHref(),
+    end: false,
+  },
+  {
+    title: "Arsip",
+    icon: ArchiveIcon,
+    href: paths.app.archive.getHref(),
     end: false,
   },
 ];
@@ -80,10 +85,36 @@ export const AppSidebar = () => {
 
   return (
     <Sidebar collapsible="icon" className="group">
-      <SidebarHeader className="p-4 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
+      <SidebarHeader className="h-16 justify-center border-b px-5 group-data-[collapsible=icon]:items-center group-data-[collapsible=icon]:px-0">
         <AppTitle labelClassName="group-data-[collapsible=icon]:sr-only" />
       </SidebarHeader>
-      <SidebarContent className="px-2">
+      <SidebarContent className="px-2 py-5">
+        <nav aria-label="Navigasi utama">
+          <SidebarMenu className="gap-1">
+            {dashboardMenus.map((item) => (
+              <SidebarMenuItem key={item.title}>
+                <SidebarMenuButton
+                  asChild
+                  tooltip={item.title}
+                  className="gap-3 rounded-md px-3 text-muted-foreground transition-colors duration-150 group-data-[collapsible=icon]:justify-center aria-[current=page]:bg-primary/15 aria-[current=page]:font-semibold aria-[current=page]:text-foreground aria-[current=page]:[&_svg]:text-highlight"
+                >
+                  <NavLink
+                    to={item.href}
+                    end={item.end}
+                    onClick={() => {
+                      if (isMobile) setOpenMobile(false);
+                    }}
+                  >
+                    <item.icon aria-hidden="true" />
+                    <span className="group-data-[collapsible=icon]:sr-only">{item.title}</span>
+                  </NavLink>
+                </SidebarMenuButton>
+              </SidebarMenuItem>
+            ))}
+          </SidebarMenu>
+        </nav>
+      </SidebarContent>
+      <SidebarFooter className="border-t">
         <AvatarDropdown
           lock={() => {
             appStore.appCrypto.clear();
@@ -97,65 +128,16 @@ export const AppSidebar = () => {
             navigate(paths.landing.path, { replace: true });
           }}
         >
-          <button type="button" aria-label="Menu akun" className="mb-4 flex min-h-11 w-full min-w-0 items-center gap-2 rounded-md px-2 hover:bg-secondary group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
+          <button type="button" aria-label="Menu akun" className="flex min-h-12 cursor-pointer transition-colors w-full min-w-0 items-center gap-2 rounded-md px-2 hover:bg-secondary group-data-[collapsible=icon]:justify-center group-data-[collapsible=icon]:px-0">
             <UserAvatar user={userQuery.data} />
 
-            <BodyText className="flex-1 text-start truncate text-sm group-data-[collapsible=icon]:hidden">
+            <span className="flex-1 text-start truncate text-sm group-data-[collapsible=icon]:hidden">
               {userQuery.data?.name}
-            </BodyText>
+            </span>
 
-            <ChevronDownIcon className="size-4 group-data-[collapsible=icon]:hidden" />
+            <ChevronsUpDown className="size-4 group-data-[collapsible=icon]:hidden" />
           </button>
         </AvatarDropdown>
-
-        <SidebarMenu>
-          {dashboardMenus.map((item) => {
-            return (
-              <SidebarMenuItem key={item.title} className="cursor-pointer">
-                <NavLink
-                  to={item.href}
-                  end={item.end}
-                  onClick={() => {
-                    if (isMobile) setOpenMobile(false);
-                  }}
-                >
-                  {({ isActive }) => (
-                    <SidebarMenuButton
-                      asChild
-                      tooltip={item.title}
-                      className={`text-sm group-data-[collapsible=icon]:justify-center
-                          ${isActive ? "border-l-2 border-highlight bg-secondary text-foreground font-semibold" : "bg-transparent"}
-                        `}
-                    >
-                      <div className="flex gap-3 items-center w-full">
-                        <item.icon aria-hidden="true" className="size-4" />
-                        <p className="group-data-[collapsible=icon]:sr-only">{item.title}</p>
-                      </div>
-                    </SidebarMenuButton>
-                  )}
-                </NavLink>
-              </SidebarMenuItem>
-            );
-          })}
-        </SidebarMenu>
-      </SidebarContent>
-
-      <SidebarFooter>
-        <SidebarMenuItem>
-          <NavLink to={paths.app.archive.getHref()} onClick={() => setOpenMobile(false)}>
-            {({ isActive }) => (
-              <SidebarMenuButton asChild
-                tooltip={"arsip"}
-                className={`text-sm flex gap-3 cursor-pointer group-data-[collapsible=icon]:justify-center ${isActive ? "bg-secondary" : "bg-transparent"}`}
-              >
-                <span>
-                  <ArchiveIcon aria-hidden="true" />
-                  <span className="group-data-[collapsible=icon]:sr-only">Arsip</span>
-                </span>
-              </SidebarMenuButton>
-            )}
-          </NavLink>
-        </SidebarMenuItem>
       </SidebarFooter>
     </Sidebar>
   );

@@ -111,7 +111,7 @@ function EditorForm({
   return (
     <Dialog open onOpenChange={requestClose}>
       <DialogContent aria-describedby={undefined}>
-        <DialogTitle>
+        <DialogTitle className="border-b pb-4">
           {item ? "Ubah" : "Tambah"} {typeLabels[type]}
         </DialogTitle>
         <form onSubmit={save}>
@@ -154,7 +154,7 @@ function EditorForm({
             <FormField label="Catatan">
               <textarea
                 rows={4}
-                className="w-full rounded-md border border-input bg-background p-3"
+                className="w-full rounded-md border border-input bg-background p-3 font-mono"
                 {...form.register("description")}
               />
             </FormField>

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, Copy, Eye, EyeOff, Pencil } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowLeft, Eye, EyeOff, Pencil } from "lucide-react";
+import { CopyButton } from "@/components/ui/copy-button";
 import { Button } from "@/components/ui/button";
 import type { VaultItem } from "@/types/entity";
 import { typeLabels, useItemFields } from "../lib/item-fields";
@@ -16,18 +16,10 @@ function DetailField({
 }) {
   const [visible, setVisible] = useState(false);
   if (!value) return null;
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(value!);
-      toast.success("Berhasil disalin.");
-    } catch {
-      toast.error("Gagal menyalin. Periksa izin clipboard.");
-    }
-  }
   return (
-    <div className="border-b py-3">
-      <dt className="font-medium text-muted-foreground">{label}</dt>
-      <dd className="flex items-start gap-1">
+    <div className="border-b py-4">
+      <dt className="text-[13px] font-medium text-muted-foreground">{label}</dt>
+      <dd className="mt-2 flex items-start gap-1 rounded-md border bg-background py-1 pr-1 pl-3">
         <span className="min-w-0 flex-1 self-center whitespace-pre-wrap break-all font-mono">
           {secret && !visible ? "••••••••" : value}
         </span>
@@ -42,14 +34,7 @@ function DetailField({
             {visible ? <EyeOff /> : <Eye />}
           </Button>
         )}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={`Salin ${label}`}
-          onClick={copy}
-        >
-          <Copy />
-        </Button>
+        <CopyButton value={value} label={`Salin ${label}`} iconOnly />
       </dd>
     </div>
   );
@@ -72,17 +57,24 @@ export function VaultItemDetail({
   return (
     <section
       aria-labelledby="detail-title"
-      className="min-w-0 self-start rounded-lg border bg-card p-4 md:p-6"
+      className="min-w-0 self-start rounded-lg border bg-card p-4 duration-180 ease-out motion-safe:animate-in motion-safe:slide-in-from-right-2 md:p-6"
     >
-      <Button variant="ghost" onClick={onBack}>
-        <ArrowLeft /> Kembali
-      </Button>
+      <div className="flex items-center justify-between gap-2">
+        <Button variant="ghost" onClick={onBack} className="-ml-3">
+          <ArrowLeft /> Kembali
+        </Button>
+        {onEdit && (
+          <Button variant="outline" onClick={onEdit}>
+            <Pencil /> Ubah
+          </Button>
+        )}
+      </div>
       <p className="mt-4 text-muted-foreground">{typeLabels[item.itemType]}</p>
       <h2
         id="detail-title"
         ref={heading}
         tabIndex={-1}
-        className="break-words text-xl font-semibold"
+        className="type-heading-2 mt-1 scroll-mt-48 border-b pb-5 wrap-anywhere"
       >
         {item.title}
       </h2>
@@ -100,7 +92,7 @@ export function VaultItemDetail({
           <DetailField label="Catatan" value={fields.description} secret />
         </dl>
       )}
-      <dl className="my-4 grid gap-2 text-xs text-muted-foreground">
+      <dl className="mt-5 grid gap-2 text-xs text-muted-foreground">
         {(
           [
             ["Dibuat", item.createdAt],
@@ -118,11 +110,6 @@ export function VaultItemDetail({
             ),
         )}
       </dl>
-      {onEdit && (
-        <Button variant="outline" onClick={onEdit}>
-          <Pencil /> Ubah
-        </Button>
-      )}
     </section>
   );
 }

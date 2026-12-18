@@ -10,6 +10,7 @@ export function delay(ms: number) {
 }
 
 export type PasswordStrength = {
+  score: number;
   label: string;
   color: string;
   estimation: string;
@@ -46,6 +47,7 @@ export const getPasswordStrength = (password: string): PasswordStrength => {
 
     return {
       ...result,
+      score: strength.score,
       estimation: formatTimeCrack(
         strength.crack_times_display.offline_fast_hashing_1e10_per_second,
       ),

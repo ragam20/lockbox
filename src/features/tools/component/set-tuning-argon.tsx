@@ -7,6 +7,7 @@ import { LoadingScreen } from "@/components/effects/loading-screen";
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
@@ -233,7 +234,7 @@ export const PasswordTuning = () => {
   ) {
     return (
       <div className="w-full h-100 flex items-center justify-center">
-        <LoadingScreen label="Mengatur konfigurasi ..." />
+        <LoadingScreen label="Memuat konfigurasi…" />
       </div>
     );
   }
@@ -243,13 +244,12 @@ export const PasswordTuning = () => {
       <Dialog open={openConfirmDialog} onOpenChange={next => { if (!next) setPassword(""); setOpenConfirmDialog(next); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Konfirmasi</DialogTitle>
+            <DialogTitle>Ubah pengaturan Argon2id?</DialogTitle>
+            <DialogDescription>
+              Proses ini bisa memakan waktu. Setelah selesai, kamu perlu masuk kembali.
+            </DialogDescription>
           </DialogHeader>
-          <div className="flex flex-col gap-4">
-            <p className="text-warning">
-              Mengubah konfigurasi membutuhkan waktu lama
-            </p>
-
+          <div className="grid gap-2">
             <label htmlFor="confirm-master-password">Password utama</label>
             <Input id="confirm-master-password"
               type="password"
@@ -261,24 +261,19 @@ export const PasswordTuning = () => {
 
           <DialogFooter>
             <Button
-              variant={"outline"}
-              className="cursor-pointer py-4 px-8"
+              variant="outline"
               onClick={() => { setPassword(""); setOpenConfirmDialog(false); }}
             >
-              Tidak
+              Batal
             </Button>
-            <Button
-              onClick={confirmSubmit}
-              className="cursor-pointer py-4 px-8"
-            >
-              Ya
-            </Button>
+            <Button onClick={confirmSubmit}>Simpan perubahan</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
 
       <Form
         id="argon2id-tuning-form"
+        className="grid gap-4 border-b pb-6 sm:grid-cols-3 [&>div]:mb-0"
         defaultValues={defaultValues}
         onSubmit={handleEditArgon}
         schema={argonConfigSchema}
@@ -288,23 +283,23 @@ export const PasswordTuning = () => {
             <FormField label="Memori" error={errors.memory}>
               <Input
                 placeholder={`${argonConfigQuery.data?.memory ?? "0"}`}
-                className="py-4"
+                className="tabular-nums"
                 {...register("memory", { valueAsNumber: true })}
               />
             </FormField>
 
-            <FormField label="Iterations" error={errors.time}>
+            <FormField label="Iterasi" error={errors.time}>
               <Input
                 placeholder={`${argonConfigQuery.data?.iteration ?? "0"}`}
-                className="py-4"
+                className="tabular-nums"
                 {...register("time", { valueAsNumber: true })}
               />
             </FormField>
 
-            <FormField label="Paralel" error={errors.parallelism}>
+            <FormField label="Paralelisme" error={errors.parallelism}>
               <Input
                 placeholder={`${argonConfigQuery.data?.parallelism ?? "0"}`}
-                className="py-4"
+                className="tabular-nums"
                 {...register("parallelism", { valueAsNumber: true })}
               />
             </FormField>
@@ -315,9 +310,9 @@ export const PasswordTuning = () => {
       <Button
         form="argon2id-tuning-form"
         type="submit"
-        className="rounded-md my-4 cursor-pointer"
+        className="mt-4 flex w-full sm:ml-auto sm:w-fit"
       >
-        Ubah
+        Ubah pengaturan
       </Button>
     </>
   );
