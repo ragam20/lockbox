@@ -1,9 +1,4 @@
-import {
-  BodyMedium,
-  Heading2,
-  Heading3,
-  Heading5,
-} from "@/components/typography";
+import { Heading2, Heading5 } from "@/components/typography";
 import { Button, SubmitButton } from "@/components/ui/button";
 import {
   Card,
@@ -21,7 +16,7 @@ import { paths } from "@/config/paths";
 import { useRequestVerificationLink } from "../api/request-verification-link";
 
 const emailSchema = z.object({
-  email: z.email("Invalid email"),
+  email: z.email("Masukkan alamat email yang valid."),
 });
 type EmailFormValues = z.infer<typeof emailSchema>;
 export const RegisterForm = () => {
@@ -90,13 +85,16 @@ type EmailCardProps = {
 
 export const EmailCard = ({ onSubmit, loading }: EmailCardProps) => {
   return (
-    <Card className="w-full border border-border  rounded-md">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-center">
-          <Heading3 className="font-bold">Daftar</Heading3>
+        <CardTitle>
+          <h1 className="type-heading-1">Buat akun</h1>
         </CardTitle>
+        <CardDescription>
+          Masukkan email untuk menerima tautan verifikasi.
+        </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col gap-5">
         <Form id="register-form" schema={emailSchema} onSubmit={onSubmit}>
           {({ register, errors }) => (
             <>
@@ -172,18 +170,18 @@ export const VerifCard = ({ email, loading, onResend }: VerifCardProps) => {
   };
 
   return (
-    <Card className="w-full border border-border rounded-md">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-center">
-          <BodyMedium className="font-medium">Menunggu Verifikasi</BodyMedium>
+        <CardTitle>
+          <h1 className="type-heading-1">Cek email kamu</h1>
         </CardTitle>
-        <CardDescription className="text-center">
-          Silahkan cek email{" "}
-          <span className="font-bold text-highlight">{email}</span>
+        <CardDescription>
+          Tautan verifikasi dikirim ke{" "}
+          <span className="font-medium text-foreground">{email}</span>
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Heading2 className="text-center">
+        <Heading2 className="text-center tabular-nums">
           {minutes.toString().padStart(2, "0")}:
           {seconds.toString().padStart(2, "0")}
         </Heading2>

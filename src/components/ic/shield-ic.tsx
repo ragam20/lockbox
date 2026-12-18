@@ -1,50 +1,29 @@
 import { cn } from "@/lib/utils";
 
-type ShieldICProps = {
+export function ShieldIC({ className, animated }: {
   className?: string;
-  stroke?: string;
   animated?: boolean;
-};
-
-const SHIELD_PATH = "M12 2L19 5V11C19 16 16 20 12 22C8 20 5 16 5 11V5Z";
-
-export const ShieldIC = ({
-  stroke,
-  className,
-  animated = false,
-}: ShieldICProps) => {
-  const baseStroke = stroke ?? "var(--highlight)";
-
+}) {
   return (
-    <svg className={cn("size-4", className)} viewBox="0 0 24 24" fill="none">
+    <svg
+      aria-hidden="true"
+      className={cn("size-7 text-highlight", animated && "shield-draw", className)}
+      viewBox="0 0 32 32"
+      fill="none"
+    >
       <path
-        d={SHIELD_PATH}
-        stroke={animated ? "var(--border)" : baseStroke}
-        strokeWidth="2"
-        strokeLinecap="round"
+        d="M16 2.5 27 7v7.5c0 7-4.6 12-11 15-6.4-3-11-8-11-15V7Z"
+        pathLength="1"
+        stroke="currentColor"
+        strokeWidth="2.25"
         strokeLinejoin="round"
+        fill="currentColor"
+        fillOpacity=".12"
       />
-
-      {animated ? (
-        <path
-          d={SHIELD_PATH}
-          pathLength={100}
-          stroke={baseStroke}
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          strokeDasharray="18 82"
-          strokeDashoffset="0"
-        >
-          <animate
-            attributeName="stroke-dashoffset"
-            from="0"
-            to="-100"
-            dur="1.6s"
-            repeatCount="indefinite"
-          />
-        </path>
-      ) : null}
+      <path
+        d="M14.6 16.2a3.2 3.2 0 1 1 2.8 0l1.1 5.3h-5Z"
+        fill="currentColor"
+      />
     </svg>
   );
-};
+}

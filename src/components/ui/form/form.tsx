@@ -88,7 +88,7 @@ export function FormField({ label, error, children, action }: FormFieldProps) {
   const control = isValidElement(children) ? (children as FieldControl) : null;
   const id = control?.props.id ?? generatedId;
   return (
-    <div className="my-4">
+    <div className="mb-4 last:mb-0">
       <div className="mb-2 flex items-center justify-between gap-2">
         <Label htmlFor={id} className="text-[13px] font-medium">
           {label}
@@ -137,7 +137,7 @@ export function PasswordFormField({
       aria-pressed={showPassword}
       aria-label={`${showPassword ? "Sembunyikan" : "Tampilkan"} ${props.label}`}
       onClick={() => setShowPassword(!showPassword)}
-      className="inline-flex min-h-11 items-center gap-2 rounded-sm text-xs text-highlight md:min-h-10"
+      className="-my-2 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-sm text-xs text-highlight transition-colors hover:text-foreground md:min-h-10"
     >
       {showPassword ? <EyeOffIcon size={16} /> : <EyeIcon size={16} />}
       {showPassword ? "Sembunyikan" : "Tampilkan"}

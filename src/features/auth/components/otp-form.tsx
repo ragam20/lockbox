@@ -1,4 +1,4 @@
-import { BodyText, Heading5 } from "@/components/typography";
+import { BodyText } from "@/components/typography";
 import { Button, SubmitButton } from "@/components/ui/button";
 import {
   Card,
@@ -26,12 +26,12 @@ import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errors/messages";
 
 const requestOtpSchema = z.object({
-  email: z.email("Invalid email"),
+  email: z.email("Masukkan alamat email yang valid."),
 });
 type RequestOtpData = z.infer<typeof requestOtpSchema>;
 
 const verifyOtpSchema = z.object({
-  code: z.string().regex(/^\d{6}$/, "OTP must be 6 digits"),
+  code: z.string().regex(/^\d{6}$/, "Kode OTP harus terdiri dari 6 angka."),
 });
 type Step = "request" | "verify";
 
@@ -91,19 +91,23 @@ export const OtpForm = () => {
   };
 
   return (
-    <Card className="w-full border border-border rounded-md">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-center">
-          <Heading5 className="font-bold">
-            Verifikasi {step === "verify" ? "OTP" : "Email"}
-          </Heading5>
-          {email !== "" && (
-            <CardDescription className="my-2">
-              Masukan kode verifikasi yang dikirim ke email:
-              <span className="font-extrabold"> {email}</span>
-            </CardDescription>
-          )}
+        <CardTitle>
+          <h1 className="type-heading-1">
+            {step === "verify" ? "Verifikasi OTP" : "Masuk ke LockBox"}
+          </h1>
         </CardTitle>
+        <CardDescription>
+          {step === "verify" ? (
+            <>
+              Masukkan kode yang dikirim ke{" "}
+              <span className="font-medium text-foreground">{email}</span>.
+            </>
+          ) : (
+            "Kami akan mengirim kode sekali pakai ke email kamu."
+          )}
+        </CardDescription>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {step === "request" ? (
@@ -179,7 +183,7 @@ const RequestOtp = ({
         Kirim kode OTP
       </SubmitButton>
 
-      <BodyText className="text-white text-xs mt-4 text-center">
+      <BodyText className="text-muted-foreground text-center">
         Belum punya akun?{" "}
         <Link to={paths.auth.register.path}>
           <span className="text-highlight cursor-pointer">Daftar</span>
@@ -235,9 +239,9 @@ const VerifyOtp = ({
 
   return (
     <>
-      <div className="space-y-1">
+      <div className="text-center tabular-nums">
         <BodyText className={cn("text-xs", isExpired && "text-destructive")}>
-          {isExpired ? "OTP expired" : `Expires in ${expiresIn}s`}
+          {isExpired ? "Kode OTP kedaluwarsa" : `Kode berlaku selama ${expiresIn} detik`}
         </BodyText>
       </div>
 
@@ -269,7 +273,7 @@ const VerifyOtp = ({
               <InputOTPSlot
                 key={index}
                 index={index}
-                className={cn("text-base", isError && "border-destructive")}
+                aria-invalid={Boolean(error || isError)}
               />
             ))}
           </InputOTPGroup>

@@ -37,7 +37,13 @@ export const Profile = () => {
 
   return (
     <div className="w-full">
-      <SetAvatar user={user} />
+      <header className="mb-6 flex items-center gap-5 border-b pb-6">
+        <SetAvatar user={user} />
+        <div>
+          <h2 className="type-heading-2">Profil</h2>
+          <p className="mt-1 text-muted-foreground">Ubah foto dan nama tampilan kamu.</p>
+        </div>
+      </header>
 
       <div>
         <Form
@@ -49,7 +55,7 @@ export const Profile = () => {
         >
           {({ register, errors, state, reset }) => (
             <>
-              <FormField label="nama" error={errors.name}>
+              <FormField label="Nama" error={errors.name}>
                 <Input
                   className="py-5"
                   placeholder={user?.name ?? ""}
@@ -57,7 +63,7 @@ export const Profile = () => {
                 />
               </FormField>
 
-              <FormField label="email">
+              <FormField label="Email">
                 <Input
                   disabled
                   className="py-5"
@@ -66,7 +72,7 @@ export const Profile = () => {
               </FormField>
 
               {state.isDirty && (
-                <div className="mt-8 flex justify-end gap-3">
+                <div className="mt-6 flex flex-wrap justify-end gap-3 border-t pt-4">
                   <Button
                     type="button"
                     variant="outline"
@@ -77,7 +83,7 @@ export const Profile = () => {
                     Batalkan
                   </Button>
 
-                  <SubmitButton type="submit">Ubah</SubmitButton>
+                  <SubmitButton type="submit" loading={updateProfileMutation.isPending}>Simpan</SubmitButton>
                 </div>
               )}
             </>

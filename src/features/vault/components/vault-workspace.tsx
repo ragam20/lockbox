@@ -134,7 +134,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
     <div className="mx-auto w-full max-w-screen-2xl p-4 md:p-6">
       <div className={selected ? "hidden lg:block" : ""}>
         <header className="mb-6 flex items-center justify-between gap-4">
-          <h1 ref={titleRef} tabIndex={-1} className="type-heading-1">
+          <h1 ref={titleRef} tabIndex={-1} className="type-heading-1 scroll-mt-20">
             {archived ? "Arsip" : "Brankas"}
           </h1>
           {!archived && (
@@ -168,7 +168,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
         {!archived && (
           <nav
             aria-label="Kategori brankas"
-            className="mb-4 flex flex-wrap gap-1 border-b pb-3"
+            className="mb-6 grid grid-cols-2 gap-1 border-b pb-3 sm:flex sm:flex-wrap"
           >
             {(Object.keys(categories) as Category[]).map((value) => {
               const Icon = icons[value];
@@ -177,7 +177,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
                   key={value}
                   variant="ghost"
                   aria-pressed={category === value}
-                  className="px-3 aria-pressed:bg-card aria-pressed:text-highlight"
+                  className="px-3 text-muted-foreground aria-pressed:bg-primary/15 aria-pressed:text-foreground aria-pressed:font-semibold aria-pressed:[&_svg]:text-highlight"
                   onClick={() => {
                     if (category !== value) {
                       setCategory(value);
@@ -198,7 +198,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
       <div
         className={
           selected
-            ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)]"
+            ? "grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_min(42%,420px)] xl:gap-6"
             : ""
         }
       >
@@ -207,7 +207,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
           className={selected ? "hidden min-w-0 lg:block" : "min-w-0"}
         >
           <form
-            className="mb-4 flex flex-wrap items-end gap-2"
+            className="mb-4 flex flex-wrap items-end gap-2 rounded-lg border bg-card p-3"
             onSubmit={(event) => {
               event.preventDefault();
               changeSearch(draft);
@@ -222,8 +222,8 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
                   setDraft(e.target.value);
                   if (!e.target.value) changeSearch("");
                 }}
-                className="mt-1"
-                placeholder="Judul item"
+                className="mt-2"
+                placeholder="Cari item…"
               />
             </label>
             <Button variant="outline" size="icon" aria-label="Cari">
@@ -262,7 +262,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
             </VaultFilter>
           </form>
           {query.isError ? (
-            <div role="alert" className="rounded-md border p-6">
+            <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-destructive/50 bg-card p-6">
               Gagal memuat item.{" "}
               <Button variant="outline" onClick={() => query.refetch()}>
                 Coba lagi
@@ -276,15 +276,15 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
           ) : !rows.length ? (
             <EmptyState>
               {search
-                ? "Tidak ada judul yang cocok."
+                ? "Tidak ada judul yang cocok. Coba kata lain."
                 : archived
                   ? "Arsip masih kosong."
                   : category === "favorite"
                     ? "Belum ada item favorit."
-                    : "Belum ada item di kategori ini."}
+                    : "Belum ada item di kategori ini. Pilih “Item baru” untuk menambahkan."}
             </EmptyState>
           ) : (
-            <ul className="divide-y rounded-md border bg-card">
+            <ul className="divide-y rounded-lg border bg-card">
               {rows.map((item) => {
                 const Icon = icons[item.itemType];
                 const starred =
@@ -293,7 +293,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
                 return (
                   <li
                     key={item.id}
-                    className="flex items-center gap-1 px-2 first:rounded-t-md last:rounded-b-md hover:bg-secondary/40 aria-current:bg-secondary"
+                    className="flex items-center gap-1 px-2 transition-colors duration-150 first:rounded-t-lg last:rounded-b-lg hover:bg-secondary/40 aria-current:bg-primary/15 aria-current:inset-ring-1 aria-current:inset-ring-highlight/60"
                     aria-current={selectedId === item.id || undefined}
                   >
                     <button
@@ -301,7 +301,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
                       aria-description={
                         typeLabels[item.itemType] + (starred ? ", favorit" : "")
                       }
-                      className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-sm px-2 text-left"
+                      className="flex min-h-16 min-w-0 flex-1 scroll-mt-20 cursor-pointer items-center gap-3 rounded-md px-2 text-left font-medium"
                       onClick={(event) => {
                         rowTrigger.current = event.currentTarget;
                         setSelectedId(item.id);
@@ -309,7 +309,7 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
                     >
                       <Icon
                         size={20}
-                        className="shrink-0 text-highlight"
+                        className="size-9 shrink-0 rounded-md border bg-background p-2 text-highlight"
                         aria-label={typeLabels[item.itemType]}
                       />
                       <span className="truncate">{item.title}</span>
@@ -434,7 +434,9 @@ export function VaultWorkspace({ archived = false }: { archived?: boolean }) {
             restoreDialogFocus();
           }}
         >
-          <DialogTitle>Hapus item?</DialogTitle>
+          <DialogTitle className="flex items-center gap-2">
+            <Trash2 className="size-5 text-destructive" /> Hapus item?
+          </DialogTitle>
           <DialogDescription>
             Item yang dihapus tidak dapat dipulihkan.
           </DialogDescription>

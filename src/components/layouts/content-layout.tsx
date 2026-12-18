@@ -10,9 +10,9 @@ export function ContentLayout({ children }: { children: ReactNode }) {
   const lock = useAppStore((state) => state.appCrypto.clear);
   return (
     <div className="min-h-svh min-w-0">
-      <header className="flex h-16 items-center gap-2 border-b px-4 md:px-6">
+      <header className="sticky top-0 z-10 flex h-16 items-center gap-2 border-b bg-background px-4 md:px-6">
         <SidebarTrigger aria-label="Buka atau tutup navigasi" />
-        <Button asChild variant="ghost" className="ml-auto">
+        <Button asChild variant="ghost" className="ml-auto text-muted-foreground">
           <Link to={paths.pricing.path}>Upgrade</Link>
         </Button>
         <Button variant="outline" onClick={lock}>

@@ -1,4 +1,4 @@
-import { BodyText, Heading3, Heading4 } from "@/components/typography";
+import { BodyText, Heading4 } from "@/components/typography";
 import { Button, SubmitButton } from "@/components/ui/button";
 import {
   Card,
@@ -56,7 +56,7 @@ const getPasswordMeter = (password: string): PasswordMeter | null => {
 
   if (score <= 1) {
     return {
-      color: "#f05454",
+      color: "var(--destructive)",
       label: "lemah",
       width: "33%",
     };
@@ -64,14 +64,14 @@ const getPasswordMeter = (password: string): PasswordMeter | null => {
 
   if (score === 2) {
     return {
-      color: "#f2cc24",
+      color: "var(--warning)",
       label: "sedang",
       width: "66%",
     };
   }
 
   return {
-    color: "#82ed58",
+    color: "var(--success)",
     label: "kuat",
     width: "100%",
   };
@@ -93,20 +93,20 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
 
   if (verficationLoading) {
     return (
-      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
-        <Heading4 className="text-center text-sm">
+      <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
+        <Heading4>
           Menunggu verifikasi...
         </Heading4>
-        <LoaderCircle className="size-12 animate-spin" />
+        <LoaderCircle className="size-8 animate-spin text-highlight" />
       </div>
     );
   }
 
   if (verificationError) {
     return (
-      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
-        <Heading4 className="text-center text-sm">
-          Gagal mendaftar. Silakan daftar kembali!.
+      <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
+        <Heading4>
+          Gagal mendaftar. Silakan daftar kembali.
         </Heading4>
         <Button
           className="cursor-pointer"
@@ -122,8 +122,8 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
 
   if (registerMutation.isSuccess) {
     return (
-      <div className="p-6 w-full bg-card border border-border rounded-md flex flex-col items-center gap-4 justify-center">
-        <Heading4 className="text-center text-sm">
+      <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
+        <Heading4>
           Berhasil mendaftar. Silakan ke halaman login.
         </Heading4>
         <Button
@@ -179,17 +179,17 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
   };
 
   return (
-    <Card className="w-full border border-border rounded-md">
+    <Card>
       <CardHeader>
-        <CardTitle className="text-center">
-          <Heading3 className="font-bold">Daftar</Heading3>
+        <CardTitle>
+          <h1 className="type-heading-1">Siapkan brankas</h1>
         </CardTitle>
-        <CardDescription className="text-center">
+        <CardDescription>
           Daftar untuk email{" "}
-          <span className="font-bold text-highlight">{email}</span>
+          <span className="font-medium text-foreground">{email}</span>
         </CardDescription>
       </CardHeader>
-      <CardContent className="flex flex-col gap-2">
+      <CardContent className="flex flex-col gap-5">
         <Form
           id="complete-register-form"
           schema={completeRegisSchema}
@@ -201,7 +201,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
 
             return (
               <>
-                <FormField label="nama" error={errors.name}>
+                <FormField label="Nama" error={errors.name}>
                   <Input
                     placeholder="nama kamu"
                     className="rounded-md"
@@ -209,7 +209,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
                   />
                 </FormField>
                 <PasswordFormField
-                  label="password"
+                  label="Password utama"
                   error={errors.password}
                   showPassword={showPassword}
                   setShowPassword={setShowPassword}
@@ -223,9 +223,9 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
                 </PasswordFormField>
                 {passwordMeter && (
                   <div className="-mt-2 mb-2">
-                    <div className="h-2 w-full overflow-hidden rounded-full bg-secondary/15">
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-secondary">
                       <div
-                        className="h-full rounded-full transition-all duration-300 ease-out"
+                        className="h-full rounded-full transition-[width,background-color] duration-180 ease-out"
                         style={{
                           backgroundColor: passwordMeter.color,
                           width: passwordMeter.width,
@@ -244,7 +244,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
                   </div>
                 )}
                 <PasswordFormField
-                  label="verifikasi password"
+                  label="Verifikasi password"
                   error={errors.confirmPassword}
                   showPassword={showVerifyPassword}
                   setShowPassword={setShowVerifyPassword}
