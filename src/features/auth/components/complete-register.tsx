@@ -17,8 +17,6 @@ import { useGetRegisterSession } from "../api/get-register-session";
 import { useRegister } from "../api/complete-register";
 import { useNavigate } from "react-router";
 import { paths } from "@/config/paths";
-import { deriveRegistrationKey } from "@/lib/crypto/keys";
-import { getArgonConfig } from "@/lib/auth";
 
 const completeRegisSchema = z
   .object({
@@ -38,8 +36,6 @@ const completeRegisSchema = z
       });
     }
   });
-
-type CompleteRegisterFormValues = z.infer<typeof completeRegisSchema>;
 
 type PasswordMeter = {
   color: string;
@@ -89,9 +85,9 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
   const { email, verificationError, verficationLoading } =
     useGetRegisterSession(session);
 
-  const registerMutation = useRegister();
+  const registration = useRegister(session);
 
-  if (verficationLoading) {
+  if (verficationLoading || (!email && !verificationError)) {
     return (
       <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
         <Heading4>
@@ -102,11 +98,13 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
     );
   }
 
-  if (verificationError) {
+  if (verificationError || registration.status === "expired") {
     return (
       <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
         <Heading4>
-          Gagal mendaftar. Silakan daftar kembali.
+          {registration.status === "expired"
+            ? "Sesi pendaftaran sudah kedaluwarsa. Silakan daftar kembali."
+            : "Gagal mendaftar. Silakan daftar kembali."}
         </Heading4>
         <Button
           className="cursor-pointer"
@@ -120,7 +118,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
     );
   }
 
-  if (registerMutation.isSuccess) {
+  if (registration.status === "success") {
     return (
       <div className="flex w-full flex-col items-center gap-5 rounded-lg border bg-card px-6 py-8 text-center">
         <Heading4>
@@ -138,46 +136,6 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
     );
   }
 
-  const onHandleSubmit = async (data: CompleteRegisterFormValues) => {
-    if (!email) {
-      return;
-    }
-
-    if (data.password !== data.confirmPassword) {
-      return;
-    }
-    let argonOptions:
-      | { time: number; mem: number; parallelism: number }
-      | undefined;
-
-    try {
-      const argonConfig = await getArgonConfig();
-
-      argonOptions = {
-        time: argonConfig.iteration,
-        mem: argonConfig.memory,
-        parallelism: argonConfig.parallelism,
-      };
-    } catch {
-      argonOptions = undefined;
-    }
-
-    const registrationKey = await deriveRegistrationKey(
-      data.password,
-      argonOptions,
-    );
-
-    registerMutation.mutate({
-      session: session,
-      email: email,
-      name: data.name,
-      authVerifier: registrationKey.authVerifier,
-      vaultKeySalt: registrationKey.vaultKeySalt,
-      authVerifierSalt: registrationKey.authVerifierSalt,
-      masterKeySalt: registrationKey.masterKeySalt,
-    });
-  };
-
   return (
     <Card>
       <CardHeader>
@@ -193,7 +151,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
         <Form
           id="complete-register-form"
           schema={completeRegisSchema}
-          onSubmit={onHandleSubmit}
+          onSubmit={registration.submit}
         >
           {({ register, errors, watch }) => {
             const password = watch("password") ?? "";
@@ -261,7 +219,7 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
           }}
         </Form>
         <SubmitButton
-          loading={registerMutation.isPending}
+          loading={registration.status === "pending"}
           type="submit"
           form="complete-register-form"
           className="w-full rounded-md cursor-pointer"
@@ -269,8 +227,10 @@ export const CompleteRegister = ({ session }: CompleteRegisterProps) => {
           Daftar
         </SubmitButton>
 
-        {registerMutation.error && (
-          <p className="my-4 text-destructive">{registerMutation.error.message}</p>
+        {registration.status === "error" && (
+          <p role="alert" className="my-4 text-destructive">
+            {registration.message}
+          </p>
         )}
       </CardContent>
     </Card>
