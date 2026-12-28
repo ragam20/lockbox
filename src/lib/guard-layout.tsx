@@ -1,6 +1,6 @@
 import type React from "react";
 import { useAppStore } from "./store";
-import { Navigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { paths } from "@/config/paths";
 import { useGetUserQuery } from "./auth";
 import { useEffect } from "react";
@@ -9,17 +9,21 @@ import { AuthPage } from "@/components/layouts/auth-layout";
 import { Head } from "@/components/seo/head";
 
 export const AuthLayout = ({ children }: { children: React.ReactNode }) => {
-  const appStore = useAppStore();
-  const userQuery = useGetUserQuery();
+  const { pathname, state } = useLocation();
+  const reauth = pathname === paths.auth.otp.path && state?.reauth === true;
+  const setAuth = useAppStore((store) => store.auth.setAuth);
+  const userQuery = useGetUserQuery(!reauth);
 
   useEffect(() => {
-    if (userQuery.isSuccess) {
-      appStore.auth.setAuth({
+    if (!reauth && userQuery.isSuccess) {
+      setAuth({
         email: userQuery.data.email,
         isAuthenticated: true,
       });
     }
-  }, [appStore.auth, userQuery.data, userQuery.isSuccess]);
+  }, [reauth, setAuth, userQuery.data, userQuery.isSuccess]);
+
+  if (reauth) return children;
 
   if (userQuery.isPending) {
     return (

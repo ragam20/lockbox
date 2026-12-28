@@ -1,24 +1,14 @@
-import z from "zod";
 import { privateApi, publicApi } from "./api-client";
 import { useAppStore } from "./store";
 import { ApiError, type ApiResponse } from "@/types/response";
 import type { ArgonConfig, User, Vault } from "@/types/entity";
-import { useMutation, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { maxRetry, queryClient } from "./react-query";
 
 export const authQueryKeys = {
   user: ["auth", "user"] as const,
   vault: ["auth", "vault"] as const,
   argonConfig: ["auth", "argon-config"] as const,
-};
-
-export const unlockInputSchema = z.object({
-  email: z.email(),
-  verifier: z.string(),
-});
-export type UnlockInputData = z.infer<typeof unlockInputSchema>;
-export const login = async (data: UnlockInputData) => {
-  await privateApi.post("/auth/unlock", data);
 };
 
 export const logout = async () => {
@@ -47,8 +37,9 @@ export const getUser = async () => {
   return resp.data.data;
 };
 
-export const useGetUserQuery = () => {
+export const useGetUserQuery = (enabled = true) => {
   return useQuery<User, ApiError>({
+    enabled,
     retry: maxRetry,
     queryKey: authQueryKeys.user,
     queryFn: getUser,
@@ -88,11 +79,4 @@ export const useLogout = () => {
   return {
     logout: doLogout,
   };
-};
-
-export const useLogin = () => {
-  return useMutation<void, ApiError, UnlockInputData>({
-    retry: false,
-    mutationFn: login,
-  });
 };

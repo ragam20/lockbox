@@ -1,39 +1,13 @@
-import { type ArgonOptions, hashArgon2id } from "./argon-config";
-
-type DeriveRegistrationKey = {
-  masterKeySalt: string;
-
-  authVerifier: string;
-  authVerifierSalt: string;
-
-  vaultKeySalt: string;
-};
-export async function deriveRegistrationKey(
-  plainPassword: string,
-  argonOptions?: ArgonOptions,
-): Promise<DeriveRegistrationKey> {
+/**
+ * Generate independent salts for master and vault key derivation at unlock.
+ * OPAQUE handles authentication, so registration only needs the salts here.
+ */
+export function generateRegistrationSalts() {
   const masterKeySalt = crypto.getRandomValues(new Uint8Array(16));
-  const masterKey = await hashArgon2id(
-    plainPassword,
-    masterKeySalt,
-    argonOptions,
-  );
-
-  const baseKey = await createHKDFBaseKey(masterKey.hash);
-
-  // auth key
-  const authKeySalt = crypto.getRandomValues(new Uint8Array(16));
-  const authKey = await deriveAuthKey(baseKey, authKeySalt.buffer);
-  const authVerifier = await generateAuthVerifier(authKey);
-
   const vaultKeySalt = crypto.getRandomValues(new Uint8Array(16));
 
   return {
     masterKeySalt: uint8ToBase64(masterKeySalt),
-
-    authVerifier: authVerifier,
-    authVerifierSalt: uint8ToBase64(authKeySalt),
-
     vaultKeySalt: uint8ToBase64(vaultKeySalt),
   };
 }
