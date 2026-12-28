@@ -1,10 +1,9 @@
-import { KeyRound, Settings2, type LucideIcon } from "lucide-react";
+import { KeyRound, type LucideIcon } from "lucide-react";
 import { Tabs as TabsPrimitive } from "radix-ui";
 import { ContentLayout } from "@/components/layouts/content-layout";
 import { Head } from "@/components/seo/head";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
-import { TuningArgon } from "./tab/tuning-argon";
 import { GeneratePassword } from "./tab/generate-password";
 
 export const ToolRoute = () => {
@@ -27,12 +26,6 @@ type ToolSection = {
 };
 
 const toolsSections: ToolSection[] = [
-  {
-    value: "algo-tuning",
-    title: "Pengaturan Algoritma",
-    icon: Settings2,
-    section: <TuningArgon />,
-  },
   {
     value: "generate-password",
     title: "Password Acak",

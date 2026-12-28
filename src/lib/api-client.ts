@@ -77,8 +77,6 @@ privateApi.interceptors.response.use(
         }
 
         await refreshPromise;
-
-        return privateApi(originalRequest);
       } catch (refreshErr) {
         const searchParams = new URLSearchParams(window.location.search);
         const redirectTo =
@@ -91,6 +89,23 @@ privateApi.interceptors.response.use(
 
         return Promise.reject(refreshErr);
       }
+
+      // Refresh the cookie but never replay a one-use OPAQUE exchange.
+      if (
+        originalRequest.url?.startsWith("/auth/unlock/") ||
+        originalRequest.url?.startsWith("/auth/migration/")
+      ) {
+        return Promise.reject(
+          new ApiError(
+            "AUTH_SESSION_EXPIRED",
+            getErrorMessage("AUTH_SESSION_EXPIRED"),
+            status,
+            new Date().toISOString() as ISOStringFormat,
+          ),
+        );
+      }
+
+      return privateApi(originalRequest);
     }
 
     if (!err.response) {

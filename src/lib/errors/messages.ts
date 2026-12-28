@@ -9,6 +9,10 @@ export const errorMessages = {
   AUTH_INVALID_TOKEN: "Token autentikasi tidak valid.",
   AUTH_SESSION_REQUIRED: "Sesi login diperlukan.",
   AUTH_SESSION_EXPIRED: "Sesi login sudah kedaluwarsa.",
+  AUTH_REAUTH_REQUIRED: "Verifikasi ulang dengan OTP untuk membuka brankas.",
+  AUTH_MIGRATION_CONFLICT: "Data akun berubah. Silakan buka brankas lagi.",
+  AUTH_TOO_MANY_ATTEMPTS:
+    "Terlalu banyak percobaan. Tunggu beberapa menit sebelum mencoba lagi.",
   AUTH_FIELD_EMAIL_REQUIRED: "Email wajib diisi.",
   AUTH_FIELD_PASSWORD_REQUIRED: "Password wajib diisi.",
   AUTH_FIELD_NAME_REQUIRED: "Nama wajib diisi.",
