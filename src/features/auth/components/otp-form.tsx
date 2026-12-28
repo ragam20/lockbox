@@ -22,6 +22,7 @@ import z from "zod";
 import { useVerifyOTP } from "../api/verify-otp";
 import { useRequestOTP } from "../api/request-otp";
 import { useAppStore } from "@/lib/store";
+import { queryClient } from "@/lib/react-query";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errors/messages";
 
@@ -77,7 +78,9 @@ export const OtpForm = () => {
       return;
     }
 
-    appStore.auth.setAuth({ email: email, isAuthenticated: resp.isVerified });
+    queryClient.clear();
+    appStore.appCrypto.clear();
+    appStore.auth.setAuth({ email: resp.email, isAuthenticated: true });
 
     navigate(paths.unlock.path, { replace: true });
   };

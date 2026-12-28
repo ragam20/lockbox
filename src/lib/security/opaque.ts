@@ -51,7 +51,7 @@ type FinishOpaqueRegistrationInput = {
  * @param input Values from the same registration attempt.
  * @param input.password The password passed to startOpaqueRegistration.
  * @param input.clientRegistrationState The temporary state returned by that call.
- * @param input.registrationResponse The Base64 response from /auth/register/start.
+ * @param input.registrationResponse The Base64 registration or migration response.
  * @returns Only the Base64 registrationRecord for the API. The exportKey is
  * client-only and must never be included in the registration payload.
  */
@@ -68,4 +68,33 @@ export async function finishOpaqueRegistration(
   });
 
   return { registrationRecord: base64UrlToBase64(registrationRecord) };
+}
+
+export async function startOpaqueLogin(password: string) {
+  await opaque.ready;
+  const { clientLoginState, startLoginRequest } = opaque.client.startLogin({
+    password,
+  });
+
+  return {
+    clientLoginState,
+    unlockStartRequest: base64UrlToBase64(startLoginRequest),
+  };
+}
+
+export async function finishOpaqueLogin(input: {
+  password: string;
+  clientLoginState: string;
+  loginResponse: string;
+}) {
+  await opaque.ready;
+  const result = opaque.client.finishLogin({
+    password: input.password,
+    clientLoginState: input.clientLoginState,
+    loginResponse: base64ToBase64Url(input.loginResponse),
+    identifiers: { server: OPAQUE_SERVER_ID },
+  });
+
+  // A failed login has no proof to send. OPAQUE keys stay on the client.
+  return result ? base64UrlToBase64(result.finishLoginRequest) : undefined;
 }

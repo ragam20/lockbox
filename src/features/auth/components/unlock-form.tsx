@@ -9,10 +9,9 @@ import { Form, PasswordFormField } from "@/components/ui/form/form";
 import { Input } from "@/components/ui/input";
 import { SubmitButton } from "@/components/ui/button";
 import { LockKeyhole } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { z } from "zod";
 import {
-  useLogin,
   useGetVaultQuery,
   useGetArgonConfigQuery,
   useGetUserQuery,
@@ -20,15 +19,7 @@ import {
 } from "@/lib/auth";
 import { toast } from "sonner";
 import { getErrorMessage } from "@/lib/errors/messages";
-import { useAppStore } from "@/lib/store";
-import { hashArgon2id } from "@/lib/crypto/argon-config";
-import {
-  createHKDFBaseKey,
-  deriveAuthKey,
-  generateAuthVerifier,
-  base64ToArrayBuffer,
-  base64ToUint8Array,
-} from "@/lib/crypto/keys";
+import { useUnlock } from "../api/unlock";
 import { Navigate, useNavigate } from "react-router";
 import { paths } from "@/config/paths";
 import { LoadingScreen } from "@/components/effects/loading-screen";
@@ -40,84 +31,53 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 
 export const UnlockForm = () => {
   const navigate = useNavigate();
-  const appStore = useAppStore();
   const [showPassword, setShowPassword] = useState(false);
 
   const argonConfigQuery = useGetArgonConfigQuery();
   const userQuery = useGetUserQuery();
   const vaultQuery = useGetVaultQuery();
 
-  const loginMutation = useLogin();
+  const unlock = useUnlock();
   const { logout } = useLogout();
 
-  useEffect(() => {
-    if (loginMutation.isSuccess) {
-      toast.success("Berhasil membuka brangkas");
-      return;
-    }
-  }, [loginMutation.isSuccess]);
-
-  const onSubmitForm = async (data: LoginFormValues) => {
-    if (data.password === "") {
-      return;
-    }
-
-    if (
-      argonConfigQuery.data === undefined ||
-      userQuery.data === undefined ||
-      vaultQuery.data === undefined
-    ) {
-      toast.error(
-        "Terjadi kesalahan saat memuat konfigurasi. Silakan coba lagi.",
-      );
-      return;
-    }
-
-    const cfg = argonConfigQuery.data;
-
-    const masterKeySalt = userQuery.data.masterKeySalt;
-    const masterKey = await hashArgon2id(
-      data.password,
-      base64ToUint8Array(masterKeySalt),
-      {
-        time: cfg.iteration,
-        parallelism: cfg.parallelism,
-        mem: cfg.memory,
-      },
+  const onSubmitForm = async ({ password }: LoginFormValues) => {
+    if (!userQuery.data || !argonConfigQuery.data || !vaultQuery.data) return;
+    const result = await unlock.submit(
+      password,
+      userQuery.data,
+      argonConfigQuery.data,
     );
-
-    const baseKey = await createHKDFBaseKey(masterKey.hash);
-
-    const verifierSalt = userQuery.data.authVerifierSalt;
-    const authKey = await deriveAuthKey(
-      baseKey,
-      base64ToArrayBuffer(verifierSalt),
-    );
-    const authVerifier = await generateAuthVerifier(authKey);
-
-    loginMutation.mutate(
-      {
-        email: userQuery.data.email,
-        verifier: authVerifier,
-      },
-      {
-        onSuccess: () => {
-          appStore.appCrypto.setCrypto({ masterKey: masterKey.hash, authVerifier });
-          navigate(paths.app.root.path, { replace: true });
-        },
-      },
-    );
+    if (result === "reauth") {
+      toast.error(getErrorMessage("AUTH_REAUTH_REQUIRED"));
+      navigate(paths.auth.otp.path, { replace: true, state: { reauth: true } });
+    } else if (result === "unlocked") {
+      toast.success("Berhasil membuka brankas");
+      navigate(paths.app.root.path, { replace: true });
+    }
   };
 
-  const isLoading =
-    argonConfigQuery.isPending || userQuery.isPending || vaultQuery.isPending;
-
-  if (isLoading) {
+  const queries = [userQuery, argonConfigQuery, vaultQuery];
+  if (queries.some((query) => query.isPending)) {
     return <LoadingScreen className="h-auto border-0 bg-transparent" />;
   }
 
-  if (userQuery.isError) {
-    return <Navigate to={paths.auth.otp.path} replace />;
+  if (queries.some((query) => query.error?.status === 401)) {
+    return <Navigate to={paths.auth.otp.path} state={{ reauth: true }} replace />;
+  }
+
+  if (queries.some((query) => query.isError)) {
+    return (
+      <div className="flex flex-col gap-5">
+        <p role="alert">Gagal memuat konfigurasi brankas.</p>
+        <SubmitButton
+          type="button"
+          loading={queries.some((query) => query.isFetching)}
+          onClick={() => queries.forEach((query) => void query.refetch())}
+        >
+          Coba lagi
+        </SubmitButton>
+      </div>
+    );
   }
 
   return (
@@ -142,6 +102,7 @@ export const UnlockForm = () => {
                 >
                   <Input
                     type={showPassword ? "text" : "password"}
+                    disabled={unlock.isPending}
                     placeholder="masukkan password"
                     {...register("password")}
                   />
@@ -150,7 +111,7 @@ export const UnlockForm = () => {
             )}
           </Form>
           <SubmitButton
-            loading={loginMutation.isPending}
+            loading={unlock.isPending}
             type="submit"
             form="unlock-form"
             className="w-full rounded-md cursor-pointer"
@@ -158,15 +119,17 @@ export const UnlockForm = () => {
             Buka brankas
           </SubmitButton>
 
-          {loginMutation.error && (
-            <p className="my-4 text-destructive">
-              {getErrorMessage(loginMutation.error.code)}
+          {unlock.error && (
+            <p role="alert" className="my-4 text-destructive">
+              {unlock.error}
             </p>
           )}
         </CardContent>
       </Card>
 
-      <button type="button"
+      <button
+        type="button"
+        disabled={unlock.isPending}
         className="min-h-11 text-highlight text-center cursor-pointer"
         onClick={() => logout()}
       >
